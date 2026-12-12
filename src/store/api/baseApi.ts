@@ -1,7 +1,4 @@
-import {
-  createApi,
-  fetchBaseQuery,
-} from "@reduxjs/toolkit/query/react";
+import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
 
 import type {
   BaseQueryFn,
@@ -17,11 +14,7 @@ const rawBaseQuery = fetchBaseQuery({
   credentials: "include",
 });
 
-type ApiQuery = BaseQueryFn<
-  string | FetchArgs,
-  unknown,
-  FetchBaseQueryError
->;
+type ApiQuery = BaseQueryFn<string | FetchArgs, unknown, FetchBaseQueryError>;
 
 type QueryResult = Awaited<ReturnType<ApiQuery>>;
 
@@ -40,11 +33,7 @@ const publicEndpoints = new Set([
   "/customer-invitations/accept",
 ]);
 
-const baseQueryWithReauth: ApiQuery = async (
-  args,
-  api,
-  extraOptions,
-) => {
+const baseQueryWithReauth: ApiQuery = async (args, api, extraOptions) => {
   const url = typeof args === "string" ? args : args.url;
 
   if (publicEndpoints.has(url)) {
@@ -61,11 +50,7 @@ const baseQueryWithReauth: ApiQuery = async (
 
   const requestVersion = sessionVersion;
 
-  let result = await rawBaseQuery(
-    args,
-    api,
-    extraOptions,
-  );
+  let result = await rawBaseQuery(args, api, extraOptions);
 
   if (result.error?.status !== 401) {
     return result;
@@ -114,11 +99,7 @@ const baseQueryWithReauth: ApiQuery = async (
     }
   }
 
-  result = await rawBaseQuery(
-    args,
-    api,
-    extraOptions,
-  );
+  result = await rawBaseQuery(args, api, extraOptions);
 
   if (result.error?.status === 401) {
     api.dispatch(clearWorkspace());
