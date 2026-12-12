@@ -36,6 +36,8 @@ const publicEndpoints = new Set([
   "/auth/resend-email-verification",
   "/auth/request-password-reset",
   "/auth/reset-password",
+  "/employee-invitations/accept",
+  "/customer-invitations/accept",
 ]);
 
 const baseQueryWithReauth: ApiQuery = async (
