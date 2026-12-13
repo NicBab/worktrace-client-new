@@ -11,10 +11,10 @@ import type {
 } from "@/features/customers/customer.types";
 export const customersApi = baseApi.injectEndpoints({
   endpoints: (b) => ({
-    customers: b.query<CustomerList, { organizationId: string; page: number }>({
-      query: ({ organizationId, page }) => ({
+    customers: b.query<CustomerList, { organizationId: string; page: number; search?: string; status?: string; customerTypeName?: string }>({
+      query: ({ organizationId, page, search, status, customerTypeName }) => ({
         url: `/customers/${organizationId}`,
-        params: { page },
+        params: { page, search, status, customerTypeName },
       }),
       transformResponse: (r: ApiSuccess<CustomerList>) => r.data,
       providesTags: (_r, _e, a) => [{ type: "Customer", id: a.organizationId }],

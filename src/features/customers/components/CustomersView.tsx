@@ -1,11 +1,10 @@
 "use client";
-import { useState, type FormEvent } from "react";
-import { Users, Globe } from "lucide-react";
+import { useState } from "react";
+import { Users, Globe, Plus, Search } from "lucide-react";
 import { useAppSelector } from "@/store/hooks";
 import { selectActiveOrganizationId } from "@/store/slices/workspaceSlice";
 import {
   useCustomersQuery,
-  useSaveCustomerMutation,
 } from "@/store/api/customersApi";
 import { authApi } from "@/store/api/authApi";
 import { PageHeader } from "@/components/ui/PageHeader";
@@ -13,6 +12,8 @@ import { Button } from "@/components/ui/Button";
 import { compactField } from "@/components/ui/WorkspaceTable";
 import { employeeError } from "@/features/employees/employee.utils";
 import { CustomerAccess } from "./CustomerAccess";
+import { CustomerFormDialog } from "./CustomerFormDialog";
+import { customerTypes, customerStatuses, label } from "../customer.config";
 import type { Customer } from "../customer.types";
 export function CustomersView({ portal = false }: { portal?: boolean }) {
   const id = useAppSelector(selectActiveOrganizationId);
@@ -34,45 +35,16 @@ function Workspace({
     [selected, setSelected] = useState<string | null>(null),
     [editing, setEditing] = useState(false),
     [editId, setEditId] = useState<string | undefined>(),
-    [name, setName] = useState(""),
-    [email, setEmail] = useState(""),
-    [phone, setPhone] = useState(""),
-    [error, setError] = useState("");
-  const query = useCustomersQuery({ organizationId, page });
+    [status,setStatus]=useState(""), [customerTypeName,setType]=useState("");
+  const query = useCustomersQuery({ organizationId, page, search:search||undefined, status:status||undefined, customerTypeName:customerTypeName||undefined });
   const session = authApi.endpoints.currentUser.useQuery("office");
   const role = session.currentData?.memberships.find(
     (m) => m.organizationId === organizationId,
   )?.role;
   const canManage =
     role !== undefined && ["OWNER", "ADMIN", "MANAGER"].includes(role);
-  const [save, { isLoading }] = useSaveCustomerMutation();
   const rows = query.currentData?.customers ?? [];
-  function open(row?: Customer) {
-    setEditId(row?.id);
-    setName(row?.name ?? "");
-    setEmail(row?.email ?? "");
-    setPhone(row?.phone ?? "");
-    setError("");
-    setEditing(true);
-  }
-  async function submit(e: FormEvent) {
-    e.preventDefault();
-    setError("");
-    try {
-      await save({
-        organizationId,
-        id: editId,
-        input: {
-          name,
-          email: email.trim() || undefined,
-          phone: phone.trim() || undefined,
-        },
-      }).unwrap();
-      setEditing(false);
-    } catch (e) {
-      setError(employeeError(e));
-    }
-  }
+  function open(row?: Customer) {setEditId(row?.id);setEditing(true);}
   return (
     <div className="space-y-6 wt-animate-in">
       <PageHeader
@@ -84,78 +56,20 @@ function Workspace({
         description={
           portal
             ? "Manage customer access and invitations."
-            : "Manage customer organizations and contacts."
+            : "Your commercial source of truth for every company receiving service."
         }
         icon={
           portal ? <Globe className="size-4" /> : <Users className="size-4" />
         }
         actions={
           canManage && !portal ? (
-            <Button onClick={() => open()}>New customer</Button>
+            <Button onClick={() => open()}><Plus className="size-4 mr-1"/>New Customer</Button>
           ) : undefined
         }
       />
-      {editing && (
-        <form onSubmit={submit} className="wt-surface p-4 space-y-3">
-          <h2 className="font-medium">
-            {editId ? "Edit customer" : "New customer"}
-          </h2>
-          <div className="grid gap-3 md:grid-cols-3">
-            <label className="grid gap-1 text-sm">
-              Name
-              <input
-                required
-                maxLength={200}
-                className={compactField}
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-              />
-            </label>
-            <label className="grid gap-1 text-sm">
-              Email
-              <input
-                type="email"
-                className={compactField}
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-              />
-            </label>
-            <label className="grid gap-1 text-sm">
-              Phone
-              <input
-                maxLength={50}
-                className={compactField}
-                value={phone}
-                onChange={(e) => setPhone(e.target.value)}
-              />
-            </label>
-          </div>
-          {error && (
-            <p role="alert" className="text-destructive">
-              {error}
-            </p>
-          )}
-          <div className="flex justify-end gap-2">
-            <Button type="button" onClick={() => setEditing(false)}>
-              Cancel
-            </Button>
-            <Button type="submit" disabled={isLoading}>
-              Save customer
-            </Button>
-          </div>
-        </form>
-      )}
+      {editing && <CustomerFormDialog organizationId={organizationId} customer={rows.find(r=>r.id===editId)} close={()=>setEditing(false)}/>}
       <section className="wt-surface">
-        <header className="flex items-center justify-between gap-3 p-4 border-b border-border">
-          <h2 className="text-sm font-medium">Customer directory</h2>
-          <input
-            aria-label="Search current page"
-            placeholder="Search current page…"
-            className={compactField}
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-          />
-        </header>
+        <header className="flex flex-col sm:flex-row gap-2 p-3 border-b border-border"><div className="relative flex-1"><Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground"/><input aria-label="Search customers" placeholder="Search customers…" className={compactField+" w-full !pl-9"} value={search} onChange={e=>{setSearch(e.target.value);setPage(1);setSelected(null);}}/></div><select aria-label="Status" className={compactField+" sm:w-40 cursor-pointer"} value={status} onChange={e=>{setStatus(e.target.value);setPage(1);setSelected(null);}}><option value="">All statuses</option>{customerStatuses.map(v=><option key={v} value={v}>{label(v)}</option>)}</select><select aria-label="Type" className={compactField+" sm:w-44 cursor-pointer"} value={customerTypeName} onChange={e=>{setType(e.target.value);setPage(1);setSelected(null);}}><option value="">All types</option>{customerTypes.map(v=><option key={v}>{v}</option>)}</select></header>
         {query.isError ? (
           <p role="alert" className="p-4">
             {employeeError(query.error)}
@@ -167,7 +81,7 @@ function Workspace({
             <table className="w-full text-left text-sm">
               <thead>
                 <tr>
-                  {["Customer", "Email", "Phone", "Actions"].map((h) => (
+                  {["Customer", "Type", "Contact", "Location", "Status", "Updated", "Actions"].map((h) => (
                     <th
                       key={h}
                       className="px-4 py-3 text-xs text-muted-foreground"
@@ -179,16 +93,10 @@ function Workspace({
               </thead>
               <tbody>
                 {rows
-                  .filter((r) =>
-                    [r.name, r.email, r.phone].some((v) =>
-                      v?.toLowerCase().includes(search.toLowerCase()),
-                    ),
-                  )
                   .map((r) => (
                     <tr key={r.id} className="border-t border-border">
-                      <td className="p-4 font-medium">{r.name}</td>
-                      <td>{r.email ?? "—"}</td>
-                      <td>{r.phone ?? "—"}</td>
+                      <td className="p-4 font-medium">{r.name}<p className="text-xs text-muted-foreground font-mono">{r.customerNumber}</p></td>
+                      <td>{r.customerTypeName}</td><td>{r.email ?? "—"}<p className="text-xs text-muted-foreground">{r.phone}</p></td><td>{[r.city,r.stateRegion].filter(Boolean).join(", ")||"—"}</td><td><span className="rounded-full bg-muted px-2 py-1 text-xs">{label(r.status??"active")}</span></td><td className="text-xs">{new Date(r.updatedAt).toLocaleDateString()}</td>
                       <td>
                         <div className="flex gap-3">
                           {canManage && (
@@ -214,9 +122,7 @@ function Workspace({
               </tbody>
             </table>
             {!rows.length && (
-              <p className="p-4 text-muted-foreground">
-                No customers on this page.
-              </p>
+              <div className="py-12 text-center"><Users className="mx-auto mb-4 size-8 text-muted-foreground"/><p>No customers found</p><p className="text-xs text-muted-foreground mt-1">Try adjusting your filters or create a new customer.</p>{canManage&&!portal&&<Button className="mt-4" onClick={()=>open()}>New Customer</Button>}</div>
             )}
           </div>
         )}

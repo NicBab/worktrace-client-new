@@ -1,4 +1,2 @@
-import { CustomersView } from "@/features/customers/components/CustomersView";
-export default function Page() {
-  return <CustomersView portal />;
-}
+// The authenticated AppShell renders the dedicated customer portal workspace.
+export default function Page() { return null; }
