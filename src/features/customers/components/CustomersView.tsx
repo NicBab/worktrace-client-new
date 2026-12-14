@@ -3,9 +3,7 @@ import { useState } from "react";
 import { Users, Globe, Plus, Search } from "lucide-react";
 import { useAppSelector } from "@/store/hooks";
 import { selectActiveOrganizationId } from "@/store/slices/workspaceSlice";
-import {
-  useCustomersQuery,
-} from "@/store/api/customersApi";
+import { useCustomersQuery } from "@/store/api/customersApi";
 import { authApi } from "@/store/api/authApi";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { Button } from "@/components/ui/Button";
@@ -35,8 +33,15 @@ function Workspace({
     [selected, setSelected] = useState<string | null>(null),
     [editing, setEditing] = useState(false),
     [editId, setEditId] = useState<string | undefined>(),
-    [status,setStatus]=useState(""), [customerTypeName,setType]=useState("");
-  const query = useCustomersQuery({ organizationId, page, search:search||undefined, status:status||undefined, customerTypeName:customerTypeName||undefined });
+    [status, setStatus] = useState(""),
+    [customerTypeName, setType] = useState("");
+  const query = useCustomersQuery({
+    organizationId,
+    page,
+    search: search || undefined,
+    status: status || undefined,
+    customerTypeName: customerTypeName || undefined,
+  });
   const session = authApi.endpoints.currentUser.useQuery("office");
   const role = session.currentData?.memberships.find(
     (m) => m.organizationId === organizationId,
@@ -44,7 +49,10 @@ function Workspace({
   const canManage =
     role !== undefined && ["OWNER", "ADMIN", "MANAGER"].includes(role);
   const rows = query.currentData?.customers ?? [];
-  function open(row?: Customer) {setEditId(row?.id);setEditing(true);}
+  function open(row?: Customer) {
+    setEditId(row?.id);
+    setEditing(true);
+  }
   return (
     <div className="space-y-6 wt-animate-in">
       <PageHeader
@@ -63,13 +71,69 @@ function Workspace({
         }
         actions={
           canManage && !portal ? (
-            <Button onClick={() => open()}><Plus className="size-4 mr-1"/>New Customer</Button>
+            <Button onClick={() => open()}>
+              <Plus className="size-4 mr-1" />
+              New Customer
+            </Button>
           ) : undefined
         }
       />
-      {editing && <CustomerFormDialog organizationId={organizationId} customer={rows.find(r=>r.id===editId)} close={()=>setEditing(false)}/>}
+      {editing && (
+        <CustomerFormDialog
+          organizationId={organizationId}
+          customer={rows.find((r) => r.id === editId)}
+          close={() => setEditing(false)}
+        />
+      )}
       <section className="wt-surface">
-        <header className="flex flex-col sm:flex-row gap-2 p-3 border-b border-border"><div className="relative flex-1"><Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground"/><input aria-label="Search customers" placeholder="Search customers…" className={compactField+" w-full !pl-9"} value={search} onChange={e=>{setSearch(e.target.value);setPage(1);setSelected(null);}}/></div><select aria-label="Status" className={compactField+" sm:w-40 cursor-pointer"} value={status} onChange={e=>{setStatus(e.target.value);setPage(1);setSelected(null);}}><option value="">All statuses</option>{customerStatuses.map(v=><option key={v} value={v}>{label(v)}</option>)}</select><select aria-label="Type" className={compactField+" sm:w-44 cursor-pointer"} value={customerTypeName} onChange={e=>{setType(e.target.value);setPage(1);setSelected(null);}}><option value="">All types</option>{customerTypes.map(v=><option key={v}>{v}</option>)}</select></header>
+        <header className="flex flex-col sm:flex-row gap-2 p-3 border-b border-border">
+          <div className="relative flex-1">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
+            <input
+              aria-label="Search customers"
+              placeholder="Search customers…"
+              className={compactField + " w-full !pl-9"}
+              value={search}
+              onChange={(e) => {
+                setSearch(e.target.value);
+                setPage(1);
+                setSelected(null);
+              }}
+            />
+          </div>
+          <select
+            aria-label="Status"
+            className={compactField + " sm:w-40 cursor-pointer"}
+            value={status}
+            onChange={(e) => {
+              setStatus(e.target.value);
+              setPage(1);
+              setSelected(null);
+            }}
+          >
+            <option value="">All statuses</option>
+            {customerStatuses.map((v) => (
+              <option key={v} value={v}>
+                {label(v)}
+              </option>
+            ))}
+          </select>
+          <select
+            aria-label="Type"
+            className={compactField + " sm:w-44 cursor-pointer"}
+            value={customerTypeName}
+            onChange={(e) => {
+              setType(e.target.value);
+              setPage(1);
+              setSelected(null);
+            }}
+          >
+            <option value="">All types</option>
+            {customerTypes.map((v) => (
+              <option key={v}>{v}</option>
+            ))}
+          </select>
+        </header>
         {query.isError ? (
           <p role="alert" className="p-4">
             {employeeError(query.error)}
@@ -81,7 +145,15 @@ function Workspace({
             <table className="w-full min-w-[620px] lg:min-w-[850px] text-left text-sm">
               <thead>
                 <tr>
-                  {["Customer", "Type", "Email", "Location", "Status", "Updated", "Actions"].map((h) => (
+                  {[
+                    "Customer",
+                    "Type",
+                    "Email",
+                    "Location",
+                    "Status",
+                    "Updated",
+                    "Actions",
+                  ].map((h) => (
                     <th
                       key={h}
                       className={`px-3 py-3 text-xs text-muted-foreground ${h === "Type" ? "hidden md:table-cell" : ["Location", "Updated"].includes(h) ? "hidden lg:table-cell" : ""}`}
@@ -92,37 +164,67 @@ function Workspace({
                 </tr>
               </thead>
               <tbody>
-                {rows
-                  .map((r) => (
-                    <tr key={r.id} className="border-t border-border">
-                      <td className="px-3 py-4 font-medium break-words">{r.name}</td>
-                      <td className="hidden px-3 md:table-cell">{r.customerTypeName}</td><td className="px-3 break-all">{r.email ?? "—"}<p className="text-xs text-muted-foreground">{r.phone}</p></td><td className="hidden px-3 lg:table-cell">{[r.city,r.stateRegion].filter(Boolean).join(", ")||"—"}</td><td className="px-3 whitespace-nowrap"><span className="rounded-full bg-muted px-2 py-1 text-xs">{label(r.status??"active")}</span></td><td className="hidden px-3 text-xs lg:table-cell">{new Date(r.updatedAt).toLocaleDateString()}</td>
-                      <td>
-                        <div className="flex flex-col items-start gap-2 px-3 py-2 sm:flex-row sm:gap-3">
-                          {canManage && (
-                            <>
-                              <button
-                                className="cursor-pointer whitespace-nowrap text-primary"
-                                onClick={() => open(r)}
-                              >
-                                Edit
-                              </button>
-                              <button
-                                className="cursor-pointer whitespace-nowrap text-primary"
-                                onClick={() => setSelected(r.id)}
-                              >
-                                Manage access
-                              </button>
-                            </>
-                          )}
-                        </div>
-                      </td>
-                    </tr>
-                  ))}
+                {rows.map((r) => (
+                  <tr key={r.id} className="border-t border-border">
+                    <td className="px-3 py-4 font-medium break-words">
+                      {r.name}
+                    </td>
+                    <td className="hidden px-3 md:table-cell">
+                      {r.customerTypeName}
+                    </td>
+                    <td className="px-3 break-all">
+                      {r.email ?? "—"}
+                      <p className="text-xs text-muted-foreground">{r.phone}</p>
+                    </td>
+                    <td className="hidden px-3 lg:table-cell">
+                      {[r.city, r.stateRegion].filter(Boolean).join(", ") ||
+                        "—"}
+                    </td>
+                    <td className="px-3 whitespace-nowrap">
+                      <span className="rounded-full bg-muted px-2 py-1 text-xs">
+                        {label(r.status ?? "active")}
+                      </span>
+                    </td>
+                    <td className="hidden px-3 text-xs lg:table-cell">
+                      {new Date(r.updatedAt).toLocaleDateString()}
+                    </td>
+                    <td>
+                      <div className="flex flex-col items-start gap-2 px-3 py-2 sm:flex-row sm:gap-3">
+                        {canManage && (
+                          <>
+                            <button
+                              className="cursor-pointer whitespace-nowrap text-primary"
+                              onClick={() => open(r)}
+                            >
+                              Edit
+                            </button>
+                            <button
+                              className="cursor-pointer whitespace-nowrap text-primary"
+                              onClick={() => setSelected(r.id)}
+                            >
+                              Manage access
+                            </button>
+                          </>
+                        )}
+                      </div>
+                    </td>
+                  </tr>
+                ))}
               </tbody>
             </table>
             {!rows.length && (
-              <div className="py-12 text-center"><Users className="mx-auto mb-4 size-8 text-muted-foreground"/><p>No customers found</p><p className="text-xs text-muted-foreground mt-1">Try adjusting your filters or create a new customer.</p>{canManage&&!portal&&<Button className="mt-4" onClick={()=>open()}>New Customer</Button>}</div>
+              <div className="py-12 text-center">
+                <Users className="mx-auto mb-4 size-8 text-muted-foreground" />
+                <p>No customers found</p>
+                <p className="text-xs text-muted-foreground mt-1">
+                  Try adjusting your filters or create a new customer.
+                </p>
+                {canManage && !portal && (
+                  <Button className="mt-4" onClick={() => open()}>
+                    New Customer
+                  </Button>
+                )}
+              </div>
             )}
           </div>
         )}
