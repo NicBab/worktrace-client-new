@@ -45,7 +45,7 @@ export function AcceptInvitationForm({
             return;
           }
         }
-        if (existing) await login({ email, password, portal }).unwrap();
+        if (existing) await login({ email, password, portal, invitation: true }).unwrap();
         const result = await accept({
           kind,
           input: existing

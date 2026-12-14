@@ -30,6 +30,7 @@ export interface LoginInput {
   email: string;
   password: string;
   portal: Portal;
+  invitation?: boolean;
 }
 
 export interface RegisterInput {

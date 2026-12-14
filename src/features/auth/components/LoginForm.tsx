@@ -4,11 +4,11 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useLoginMutation } from "@/store/api/authApi";
 import { Button } from "@/components/ui/Button";
+import { AuthField } from "./AuthField";
 export function LoginForm() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
-  const [show, setShow] = useState(false);
   const [login, { isLoading }] = useLoginMutation();
   const router = useRouter();
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -49,24 +49,7 @@ export function LoginForm() {
           onChange={(e) => setEmail(e.target.value)}
         />
       </label>
-      <label className="block space-y-2">
-        <span>Password</span>
-        <input
-          className="h-12 w-full rounded-lg border bg-background px-3 wt-focus-ring"
-          type={show ? "text" : "password"}
-          autoComplete="current-password"
-          required
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-        />
-      </label>
-      <button
-        type="button"
-        className="text-sm text-primary"
-        onClick={() => setShow((v) => !v)}
-      >
-        {show ? "Hide password" : "Show password"}
-      </button>
+      <AuthField label="Password" type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} />
       <Link
         href="/forgot-password"
         className="block text-right text-sm text-primary"

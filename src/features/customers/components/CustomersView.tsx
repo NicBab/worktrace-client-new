@@ -78,13 +78,13 @@ function Workspace({
           <p className="p-4">Loading customers…</p>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm">
+            <table className="w-full min-w-[620px] lg:min-w-[850px] text-left text-sm">
               <thead>
                 <tr>
-                  {["Customer", "Type", "Contact", "Location", "Status", "Updated", "Actions"].map((h) => (
+                  {["Customer", "Type", "Email", "Location", "Status", "Updated", "Actions"].map((h) => (
                     <th
                       key={h}
-                      className="px-4 py-3 text-xs text-muted-foreground"
+                      className={`px-3 py-3 text-xs text-muted-foreground ${h === "Type" ? "hidden md:table-cell" : ["Location", "Updated"].includes(h) ? "hidden lg:table-cell" : ""}`}
                     >
                       {h}
                     </th>
@@ -95,20 +95,20 @@ function Workspace({
                 {rows
                   .map((r) => (
                     <tr key={r.id} className="border-t border-border">
-                      <td className="p-4 font-medium">{r.name}<p className="text-xs text-muted-foreground font-mono">{r.customerNumber}</p></td>
-                      <td>{r.customerTypeName}</td><td>{r.email ?? "—"}<p className="text-xs text-muted-foreground">{r.phone}</p></td><td>{[r.city,r.stateRegion].filter(Boolean).join(", ")||"—"}</td><td><span className="rounded-full bg-muted px-2 py-1 text-xs">{label(r.status??"active")}</span></td><td className="text-xs">{new Date(r.updatedAt).toLocaleDateString()}</td>
+                      <td className="px-3 py-4 font-medium break-words">{r.name}</td>
+                      <td className="hidden px-3 md:table-cell">{r.customerTypeName}</td><td className="px-3 break-all">{r.email ?? "—"}<p className="text-xs text-muted-foreground">{r.phone}</p></td><td className="hidden px-3 lg:table-cell">{[r.city,r.stateRegion].filter(Boolean).join(", ")||"—"}</td><td className="px-3 whitespace-nowrap"><span className="rounded-full bg-muted px-2 py-1 text-xs">{label(r.status??"active")}</span></td><td className="hidden px-3 text-xs lg:table-cell">{new Date(r.updatedAt).toLocaleDateString()}</td>
                       <td>
-                        <div className="flex gap-3">
+                        <div className="flex flex-col items-start gap-2 px-3 py-2 sm:flex-row sm:gap-3">
                           {canManage && (
                             <>
                               <button
-                                className="cursor-pointer text-primary"
+                                className="cursor-pointer whitespace-nowrap text-primary"
                                 onClick={() => open(r)}
                               >
                                 Edit
                               </button>
                               <button
-                                className="cursor-pointer text-primary"
+                                className="cursor-pointer whitespace-nowrap text-primary"
                                 onClick={() => setSelected(r.id)}
                               >
                                 Manage access

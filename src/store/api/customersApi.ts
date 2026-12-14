@@ -14,7 +14,7 @@ export const customersApi = baseApi.injectEndpoints({
     customers: b.query<CustomerList, { organizationId: string; page: number; search?: string; status?: string; customerTypeName?: string }>({
       query: ({ organizationId, page, search, status, customerTypeName }) => ({
         url: `/customers/${organizationId}`,
-        params: { page, search, status, customerTypeName },
+        params: { page, ...(search?.trim() ? { search: search.trim() } : {}), ...(status ? { status } : {}), ...(customerTypeName ? { customerTypeName } : {}) },
       }),
       transformResponse: (r: ApiSuccess<CustomerList>) => r.data,
       providesTags: (_r, _e, a) => [{ type: "Customer", id: a.organizationId }],
