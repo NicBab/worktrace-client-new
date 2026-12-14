@@ -9,6 +9,8 @@ import {
   type InvitationKind,
 } from "@/store/api/invitationAcceptanceApi";
 import { useLoginMutation } from "@/store/api/authApi";
+import { GoogleLoginButton } from "./GoogleLoginButton";
+import { useStartGoogleInvitationMutation } from "@/store/api/googleOnboardingApi";
 import type { Portal } from "../auth.types";
 
 export function AcceptInvitationForm({
@@ -32,6 +34,18 @@ export function AcceptInvitationForm({
   const [accept, { isLoading: accepting }] = useAcceptInvitationMutation();
   const [login, { isLoading: signingIn }] = useLoginMutation();
   const [busy, setBusy] = useState(false);
+  const [startGoogle, { isLoading: startingGoogle }] = useStartGoogleInvitationMutation();
+  async function google() {
+    setError("");
+    setBusy(true);
+    try {
+      const result = await startGoogle({ flow: kind === "customer" ? "customer-invitation" : "employee-invitation", token }).unwrap();
+      window.location.assign(result.authorizationUrl);
+    } catch (failure) {
+      setError(accountError(failure, "Unable to start Google onboarding. Check your invitation or request a new one."));
+      setBusy(false);
+    }
+  }
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError("");
@@ -108,6 +122,10 @@ export function AcceptInvitationForm({
   return (
     <form onSubmit={submit} className="space-y-4">
       <AuthFeedback error={error} />
+      {!accepted && <>
+        <GoogleLoginButton disabled={busy || accepting || signingIn || startingGoogle} label="Accept with Google" onClick={() => void google()} />
+        <p className="text-center text-sm text-muted-foreground">Or continue with email</p>
+      </>}
       {accepted && (
         <p role="status" className="text-sm text-primary">
           Invitation accepted. Sign in with your invited email to continue.

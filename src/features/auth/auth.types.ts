@@ -38,7 +38,7 @@ export interface RegisterInput {
   password: string;
   firstName: string;
   lastName: string;
-  organization: { name: string; slug: string };
+  organization: { name: string };
 }
 export interface EmailInput {
   email: string;

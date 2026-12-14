@@ -22,6 +22,9 @@ let pendingRefresh: Promise<QueryResult> | undefined;
 let sessionVersion = 0;
 
 const publicEndpoints = new Set([
+  ...["register", "employee-invitation", "customer-invitation"].flatMap((flow) =>
+    ["start", "grant", "complete"].map((step) => `/auth/google/${flow}/${step}`),
+  ),
   "/auth/login",
   "/auth/register",
   "/auth/refresh",
