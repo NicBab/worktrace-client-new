@@ -6,10 +6,17 @@ import { useLoginMutation } from "@/store/api/authApi";
 import { Button } from "@/components/ui/Button";
 import { AuthField } from "./AuthField";
 import { GoogleLoginButton } from "./GoogleLoginButton";
-export function LoginForm() {
+const googleErrors: Record<string, string> = {
+  portal_access: "Your account does not have access to this portal. Use the appropriate Worktrace portal or contact your administrator.",
+  cancelled: "Google sign-in was cancelled. You can try again.",
+  unavailable: "Google sign-in is currently unavailable. Use your email and password or try again later.",
+  identity_conflict: "This Google account cannot be linked. Sign in with your email and password or contact support.",
+  authentication_failed: "Unable to sign in with Google. Try again or use your email and password.",
+};
+export function LoginForm({ googleError }: { googleError?: string | undefined }) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [error, setError] = useState("");
+  const [error, setError] = useState(googleError && Object.hasOwn(googleErrors, googleError) ? googleErrors[googleError] ?? "" : "");
   const [login, { isLoading }] = useLoginMutation();
   const router = useRouter();
   async function submit(event: FormEvent<HTMLFormElement>) {

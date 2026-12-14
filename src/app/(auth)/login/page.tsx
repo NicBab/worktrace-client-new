@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { AuthShell } from "@/features/auth/components/AuthShell";
 import { LoginForm } from "@/features/auth/components/LoginForm";
-export default function Page() {
+export default async function Page({ searchParams }: { searchParams: Promise<{ googleError?: string | string[] }> }) {
+  const { googleError } = await searchParams;
   return (
     <AuthShell
       title="Welcome back"
@@ -19,7 +20,7 @@ export default function Page() {
         </>
       }
     >
-      <LoginForm />
+      <LoginForm googleError={typeof googleError === "string" ? googleError : undefined} />
     </AuthShell>
   );
 }
