@@ -36,7 +36,9 @@ const publicEndpoints = new Set([
 const baseQueryWithReauth: ApiQuery = async (args, api, extraOptions) => {
   const url = typeof args === "string" ? args : args.url;
 
-  if (publicEndpoints.has(url)) {
+  // A 401 from Google linking can mean incorrect password, not an expired session.
+  // Do not retry a password confirmation or redirect the user on that response.
+  if (publicEndpoints.has(url) || url === "/auth/google/link") {
     return rawBaseQuery(args, api, extraOptions);
   }
 

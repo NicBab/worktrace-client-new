@@ -10,6 +10,7 @@ import {
   Menu,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { useState } from "react";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import {
@@ -138,6 +139,9 @@ export function AppTopbar({
           <ChevronDown className="size-3 text-muted-foreground" />
         </summary>
         <div className="absolute right-0 top-full mt-2 w-40 rounded-lg border bg-popover p-2 shadow-lg">
+          <Link href="/account/security" className="block rounded px-3 py-2 text-sm hover:bg-accent">
+            Account Security
+          </Link>
           <button
             disabled={isLoading}
             onClick={signOut}

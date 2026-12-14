@@ -16,6 +16,10 @@ export const authApi = baseApi.injectEndpoints({
       transformResponse: (response: ApiSuccess<AuthenticationResult>) =>
         response.data,
     }),
+    linkGoogle: build.mutation<{ authorizationUrl: string }, { password: string }>({
+      query: (body) => ({ url: "/auth/google/link", method: "POST", body }),
+      transformResponse: (response: ApiSuccess<{ authorizationUrl: string }>) => response.data,
+    }),
     login: build.mutation<AuthenticationResult, LoginInput>({
       query: (body) => ({ url: "/auth/login", method: "POST", body }),
       transformResponse: (response: ApiSuccess<AuthenticationResult>) =>
@@ -63,6 +67,7 @@ export const authApi = baseApi.injectEndpoints({
 });
 export const {
   useLoginMutation,
+  useLinkGoogleMutation,
   useLogoutMutation,
   useRegisterMutation,
   useVerifyEmailMutation,

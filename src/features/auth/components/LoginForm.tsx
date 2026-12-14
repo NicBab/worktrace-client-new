@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useLoginMutation } from "@/store/api/authApi";
 import { Button } from "@/components/ui/Button";
 import { AuthField } from "./AuthField";
+import { GoogleLoginButton } from "./GoogleLoginButton";
 export function LoginForm() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -59,6 +60,10 @@ export function LoginForm() {
       <Button type="submit" disabled={isLoading} className="h-12 w-full">
         {isLoading ? "Signing in…" : "Sign in"}
       </Button>
+      <div className="flex items-center gap-3 text-xs text-muted-foreground">
+        <span className="h-px flex-1 bg-border" /> or <span className="h-px flex-1 bg-border" />
+      </div>
+      <GoogleLoginButton disabled={isLoading} />
     </form>
   );
 }
