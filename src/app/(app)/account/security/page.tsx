@@ -1,3 +1,4 @@
+import { SecurityPanel } from "@/features/account-security/SecurityPanel";
 import { GoogleAccountLink } from "@/features/auth/components/GoogleAccountLink";
 export default function AccountSecurityPage() {
   return (
@@ -7,6 +8,7 @@ export default function AccountSecurityPage() {
         <p className="text-sm text-muted-foreground">Manage your sign-in methods.</p>
       </div>
       <GoogleAccountLink />
+      <SecurityPanel />
     </div>
   );
 }

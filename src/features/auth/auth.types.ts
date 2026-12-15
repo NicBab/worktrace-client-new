@@ -51,3 +51,8 @@ export interface ResetPasswordInput {
   password: string;
   confirmPassword: string;
 }
+
+export type MfaPurpose = "ENROLLMENT" | "SIGN_IN";
+export interface MfaChallenge { mfaRequired: true; purpose: MfaPurpose; portal: Portal; expiresAt: string }
+export interface MfaEnrollment { uri: string; enrollmentExpiresAt: string }
+export type MfaResult = AuthenticationResult & { recoveryCodes?: string[] };

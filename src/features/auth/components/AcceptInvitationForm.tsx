@@ -8,9 +8,11 @@ import {
   useAcceptInvitationMutation,
   type InvitationKind,
 } from "@/store/api/invitationAcceptanceApi";
-import { useLoginMutation } from "@/store/api/authApi";
+import { invitationLogin } from "../api/mfa";
+import { useMfaRequest } from "../api/useMfaRequest";
 import { GoogleLoginButton } from "./GoogleLoginButton";
 import { useStartGoogleInvitationMutation } from "@/store/api/googleOnboardingApi";
+import { employeeLoginUrl, customerLoginUrl } from "../portal.urls";
 import type { Portal } from "../auth.types";
 
 export function AcceptInvitationForm({
@@ -32,7 +34,7 @@ export function AcceptInvitationForm({
     kind === "customer" ? "customer" : "office",
   );
   const [accept, { isLoading: accepting }] = useAcceptInvitationMutation();
-  const [login, { isLoading: signingIn }] = useLoginMutation();
+  const [login, { isLoading: signingIn }] = useMfaRequest(invitationLogin);
   const [busy, setBusy] = useState(false);
   const [startGoogle, { isLoading: startingGoogle }] =
     useStartGoogleInvitationMutation();
@@ -70,7 +72,7 @@ export function AcceptInvitationForm({
           }
         }
         if (existing)
-          await login({ email, password, portal, invitation: true }).unwrap();
+          await login({ email, password });
         const result = await accept({
           kind,
           input: existing
@@ -92,20 +94,10 @@ export function AcceptInvitationForm({
               : "employee";
         setPortal(nextPortal);
         setAccepted(true);
-        if (!existing) return;
-        const session = await login({
-          email,
-          password,
-          portal: nextPortal,
-        }).unwrap();
-        window.location.replace(
-          session.portal === "office" ? "/dashboard" : session.redirectUrl,
-        );
+        setPassword("");
+        setConfirmPassword("");
       } else {
-        const session = await login({ email, password, portal }).unwrap();
-        window.location.replace(
-          session.portal === "office" ? "/dashboard" : session.redirectUrl,
-        );
+        window.location.replace(portal === "office" ? "/login" : portal === "employee" ? employeeLoginUrl : customerLoginUrl);
       }
     } catch (failure) {
       const status =
@@ -147,7 +139,7 @@ export function AcceptInvitationForm({
       )}
       {accepted && (
         <p role="status" className="text-sm text-primary">
-          Invitation accepted. Sign in with your invited email to continue.
+          Invitation accepted. Continue to your assigned portal to sign in and complete MFA.
         </p>
       )}
       {!accepted && !existing && (
@@ -170,7 +162,7 @@ export function AcceptInvitationForm({
           />
         </>
       )}
-      {(existing || accepted) && (
+      {existing && !accepted && (
         <AuthField
           label="Invited email"
           type="email"
@@ -180,7 +172,7 @@ export function AcceptInvitationForm({
           onChange={(e) => setEmail(e.target.value)}
         />
       )}
-      <AuthField
+      {!accepted && <AuthField
         label="Password"
         type="password"
         required
@@ -189,7 +181,7 @@ export function AcceptInvitationForm({
         }
         value={password}
         onChange={(e) => setPassword(e.target.value)}
-      />
+      />}
       {!existing && !accepted && (
         <AuthField
           label="Confirm password"
@@ -208,7 +200,7 @@ export function AcceptInvitationForm({
         {busy
           ? "Please wait…"
           : accepted
-            ? "Sign in"
+            ? "Continue to sign in"
             : existing
               ? "Sign in and accept"
               : "Create account and accept"}

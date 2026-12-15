@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { AuthShell } from "@/features/auth/components/AuthShell";
 import { LoginForm } from "@/features/auth/components/LoginForm";
-export default async function Page({ searchParams }: { searchParams: Promise<{ googleError?: string | string[] }> }) {
-  const { googleError } = await searchParams;
+export default async function Page({ searchParams }: { searchParams: Promise<{ googleError?: string | string[]; mfa?: string | string[] }> }) {
+  const { googleError, mfa } = await searchParams;
   return (
     <AuthShell
       title="Welcome back"
@@ -20,7 +20,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ g
         </>
       }
     >
-      <LoginForm googleError={typeof googleError === "string" ? googleError : undefined} />
+      <LoginForm initialMfa={mfa === "enrollment" ? "ENROLLMENT" : mfa === "sign-in" ? "SIGN_IN" : undefined} googleError={typeof googleError === "string" ? googleError : undefined} />
     </AuthShell>
   );
 }

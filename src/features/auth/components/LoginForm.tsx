@@ -1,7 +1,10 @@
 "use client";
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
-import { useLoginMutation } from "@/store/api/authApi";
+import { mfaLogin } from "../api/mfa";
+import { useMfaRequest } from "../api/useMfaRequest";
+import { MfaForm } from "./MfaForm";
+import type { MfaPurpose } from "../auth.types";
 import { Button } from "@/components/ui/Button";
 import { AuthField } from "./AuthField";
 import { GoogleLoginButton } from "./GoogleLoginButton";
@@ -17,9 +20,10 @@ const googleErrors: Record<string, string> = {
     "Unable to sign in with Google. Try again or use your email and password.",
 };
 export function LoginForm({
-  googleError,
+  googleError, initialMfa,
 }: {
   googleError?: string | undefined;
+  initialMfa?: MfaPurpose | undefined;
 }) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -28,7 +32,8 @@ export function LoginForm({
       ? (googleErrors[googleError] ?? "")
       : "",
   );
-  const [login, { isLoading }] = useLoginMutation();
+  const [login, { isLoading }] = useMfaRequest(mfaLogin);
+  const [purpose, setPurpose] = useState<MfaPurpose | undefined>(initialMfa);
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError("");
@@ -37,14 +42,17 @@ export function LoginForm({
         email,
         password,
         portal: "auto",
-      }).unwrap();
-      window.location.replace(result.redirectUrl);
+      });
+      setPassword("");
+      if ("mfaRequired" in result) setPurpose(result.purpose);
+      else window.location.replace(result.redirectUrl);
     } catch {
       setError(
         "Unable to sign in. Check your credentials and server connection.",
       );
     }
   }
+  if (purpose) return <MfaForm purpose={purpose} />;
   return (
     <form onSubmit={submit} className="space-y-4">
       {error && (
