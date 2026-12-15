@@ -1,14 +1,13 @@
 "use client";
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useLoginMutation } from "@/store/api/authApi";
 import { Button } from "@/components/ui/Button";
 import { AuthField } from "./AuthField";
 import { GoogleLoginButton } from "./GoogleLoginButton";
 const googleErrors: Record<string, string> = {
   portal_access:
-    "Your account does not have access to this portal. Use the appropriate Worktrace portal or contact your administrator.",
+    "Your account does not have an authorized workspace. Contact your administrator.",
   cancelled: "Google sign-in was cancelled. You can try again.",
   unavailable:
     "Google sign-in is currently unavailable. Use your email and password or try again later.",
@@ -30,7 +29,6 @@ export function LoginForm({
       : "",
   );
   const [login, { isLoading }] = useLoginMutation();
-  const router = useRouter();
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError("");
@@ -38,10 +36,9 @@ export function LoginForm({
       const result = await login({
         email,
         password,
-        portal: "office",
+        portal: "auto",
       }).unwrap();
-      if (result.portal === "office") router.replace("/dashboard");
-      else window.location.assign(result.redirectUrl);
+      window.location.replace(result.redirectUrl);
     } catch {
       setError(
         "Unable to sign in. Check your credentials and server connection.",

@@ -29,7 +29,7 @@ export interface AuthenticationResult {
 export interface LoginInput {
   email: string;
   password: string;
-  portal: Portal;
+  portal: Portal | "auto";
   invitation?: boolean;
 }
 

@@ -6,7 +6,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ g
   return (
     <AuthShell
       title="Welcome back"
-      subtitle="Log in to your account"
+      subtitle="Sign in to your Worktrace account"
       footer={
         <>
           New to Worktrace?{" "}
