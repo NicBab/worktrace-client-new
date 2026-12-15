@@ -1,4 +1,2 @@
-import { EmployeeModulePending } from "@/features/employee-portal/components/EmployeeModulePending";
-export default function Page() {
-  return <EmployeeModulePending title="Reports" />;
-}
+import { EmployeeReports } from "@/features/employee-portal/components/EmployeeReports";
+export default function Page() { return <EmployeeReports />; }

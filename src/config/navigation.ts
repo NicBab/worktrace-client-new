@@ -34,6 +34,7 @@ export const navigation = [
         label: "Safety",
         path: "/safety",
       },
+      { label: "Timesheets", path: "/timesheets" },
     ],
   },
   {

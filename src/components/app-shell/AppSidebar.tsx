@@ -50,6 +50,7 @@ const icons: Record<string, typeof LayoutDashboard> = {
   Projects: FolderKanban,
   "Daily Labor Reports": FileText,
   Safety: ShieldCheck,
+  Timesheets: Clock,
   Inventory: Package,
   Warehouses: Warehouse,
   Vendors: Building2,
@@ -107,6 +108,7 @@ export function AppSidebar({ onNavigate }: { onNavigate: () => void }) {
               return item.path === "/dashboard" ||
                 item.path === "/admin/team" ||
                 item.path === "/customers" ||
+                item.path === "/timesheets" ||
                 item.path === "/portal" ||
                 item.path === "/employee" ? (
                 <Link
