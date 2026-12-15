@@ -128,6 +128,7 @@ export const baseApi = createApi({
     "Membership",
     "Customer",
     "MembershipInvitation",
+    "Location",
   ],
 
   endpoints: () => ({}),

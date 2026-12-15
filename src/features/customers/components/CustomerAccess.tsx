@@ -1,4 +1,6 @@
 "use client";
+import { AssignmentEditor } from "@/features/locations/LocationControls";
+import { useAppSelector } from "@/store/hooks";
 import { useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/Button";
 import {
@@ -16,6 +18,7 @@ import {
 } from "@/store/api/customersApi";
 import type { CustomerRole } from "../customer.types";
 export function CustomerAccess({ id }: { id: string }) {
+  const organizationId = useAppSelector(s=>s.workspace.activeOrganizationId);
   const [page, setPage] = useState(1),
     [email, setEmail] = useState(""),
     [role, setRole] = useState<CustomerRole>("VIEWER"),
@@ -58,6 +61,7 @@ export function CustomerAccess({ id }: { id: string }) {
           {notice}
         </p>
       )}
+      {organizationId && <AssignmentEditor path={`/customers/${organizationId}/${id}/locations`} />}
       <section className="wt-surface p-4 space-y-3">
         <h2 className="text-sm font-medium">Customer invitations</h2>
         {roles.length > 0 && (
@@ -239,6 +243,7 @@ export function CustomerAccess({ id }: { id: string }) {
                       <StatusBadge status={m.status} />
                     </td>
                     <td>
+                      {m.canManage && organizationId && <AssignmentEditor path={`/customers/${organizationId}/${id}/members/${m.id}/locations`} />}
                       {m.canManage && (
                         <div className="flex gap-2">
                           {(

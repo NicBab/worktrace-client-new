@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import { LocationSelector } from "@/features/locations/LocationControls";
 import { useState } from "react";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import {
@@ -89,6 +90,7 @@ export function AppTopbar({
           <p className="text-xs text-muted-foreground">Organization</p>
         </div>
       </div>
+      {activeId && <LocationSelector key={activeId} organizationId={activeId} owner={active?.role === "OWNER"} />}
       <button
         disabled
         title="Global search not implemented"

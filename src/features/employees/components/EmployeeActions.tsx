@@ -1,5 +1,7 @@
 "use client";
 
+import { AssignmentEditor } from "@/features/locations/LocationControls";
+import { useAppSelector } from "@/store/hooks";
 import { useRef } from "react";
 import { MoreHorizontal, X } from "lucide-react";
 import type {
@@ -23,6 +25,7 @@ export function EmployeeActions({
   busy,
   onChange,
 }: EmployeeActionsProps) {
+  const organizationId = useAppSelector(s=>s.workspace.activeOrganizationId);
   const dialog = useRef<HTMLDialogElement>(null);
   function apply(change: EmployeeChange) {
     dialog.current?.close();
@@ -86,6 +89,7 @@ export function EmployeeActions({
         <p className="mt-3 text-xs text-muted-foreground">
           Status: {member.status}
         </p>
+        {member.canManage && organizationId && <AssignmentEditor primary path={`/memberships/${organizationId}/${member.id}/locations`} />}
         {member.canManage ? (
           <div className="mt-5 flex flex-wrap gap-2 border-t border-border pt-4">
             <button
