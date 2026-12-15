@@ -34,15 +34,25 @@ export function AcceptInvitationForm({
   const [accept, { isLoading: accepting }] = useAcceptInvitationMutation();
   const [login, { isLoading: signingIn }] = useLoginMutation();
   const [busy, setBusy] = useState(false);
-  const [startGoogle, { isLoading: startingGoogle }] = useStartGoogleInvitationMutation();
+  const [startGoogle, { isLoading: startingGoogle }] =
+    useStartGoogleInvitationMutation();
   async function google() {
     setError("");
     setBusy(true);
     try {
-      const result = await startGoogle({ flow: kind === "customer" ? "customer-invitation" : "employee-invitation", token }).unwrap();
+      const result = await startGoogle({
+        flow:
+          kind === "customer" ? "customer-invitation" : "employee-invitation",
+        token,
+      }).unwrap();
       window.location.assign(result.authorizationUrl);
     } catch (failure) {
-      setError(accountError(failure, "Unable to start Google onboarding. Check your invitation or request a new one."));
+      setError(
+        accountError(
+          failure,
+          "Unable to start Google onboarding. Check your invitation or request a new one.",
+        ),
+      );
       setBusy(false);
     }
   }
@@ -59,7 +69,8 @@ export function AcceptInvitationForm({
             return;
           }
         }
-        if (existing) await login({ email, password, portal, invitation: true }).unwrap();
+        if (existing)
+          await login({ email, password, portal, invitation: true }).unwrap();
         const result = await accept({
           kind,
           input: existing
@@ -122,10 +133,18 @@ export function AcceptInvitationForm({
   return (
     <form onSubmit={submit} className="space-y-4">
       <AuthFeedback error={error} />
-      {!accepted && <>
-        <GoogleLoginButton disabled={busy || accepting || signingIn || startingGoogle} label="Accept with Google" onClick={() => void google()} />
-        <p className="text-center text-sm text-muted-foreground">Or continue with email</p>
-      </>}
+      {!accepted && (
+        <>
+          <GoogleLoginButton
+            disabled={busy || accepting || signingIn || startingGoogle}
+            label="Accept with Google"
+            onClick={() => void google()}
+          />
+          <p className="text-center text-sm text-muted-foreground">
+            Or continue with email
+          </p>
+        </>
+      )}
       {accepted && (
         <p role="status" className="text-sm text-primary">
           Invitation accepted. Sign in with your invited email to continue.

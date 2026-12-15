@@ -13,10 +13,14 @@ export default async function Page({
       title="Accept customer invitation"
       subtitle="Join your Worktrace team securely."
     >
-      {googleOnboarding === "1" ? <GoogleOnboardingForm flow="customer-invitation" /> : <AcceptInvitationForm
-        kind="customer"
-        token={typeof token === "string" ? token : ""}
-      />}
+      {googleOnboarding === "1" ? (
+        <GoogleOnboardingForm flow="customer-invitation" />
+      ) : (
+        <AcceptInvitationForm
+          kind="customer"
+          token={typeof token === "string" ? token : ""}
+        />
+      )}
     </AuthShell>
   );
 }

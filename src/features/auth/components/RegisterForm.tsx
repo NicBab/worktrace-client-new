@@ -50,8 +50,18 @@ export function RegisterForm() {
   return (
     <form onSubmit={submit} className="space-y-4">
       <AuthFeedback error={error} />
-      <GoogleLoginButton disabled={isLoading} label="Register with Google" onClick={() => window.location.assign(`${clientEnv.apiUrl}/auth/google/register/start`)} />
-      <p className="text-center text-sm text-muted-foreground">Or register with email</p>
+      <GoogleLoginButton
+        disabled={isLoading}
+        label="Register with Google"
+        onClick={() =>
+          window.location.assign(
+            `${clientEnv.apiUrl}/auth/google/register/start`,
+          )
+        }
+      />
+      <p className="text-center text-sm text-muted-foreground">
+        Or register with email
+      </p>
       <div className="grid grid-cols-2 gap-3">
         <AuthField
           label="First name"

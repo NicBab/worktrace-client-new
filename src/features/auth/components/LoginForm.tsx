@@ -7,16 +7,28 @@ import { Button } from "@/components/ui/Button";
 import { AuthField } from "./AuthField";
 import { GoogleLoginButton } from "./GoogleLoginButton";
 const googleErrors: Record<string, string> = {
-  portal_access: "Your account does not have access to this portal. Use the appropriate Worktrace portal or contact your administrator.",
+  portal_access:
+    "Your account does not have access to this portal. Use the appropriate Worktrace portal or contact your administrator.",
   cancelled: "Google sign-in was cancelled. You can try again.",
-  unavailable: "Google sign-in is currently unavailable. Use your email and password or try again later.",
-  identity_conflict: "This Google account cannot be linked. Sign in with your email and password or contact support.",
-  authentication_failed: "Unable to sign in with Google. Try again or use your email and password.",
+  unavailable:
+    "Google sign-in is currently unavailable. Use your email and password or try again later.",
+  identity_conflict:
+    "This Google account cannot be linked. Sign in with your email and password or contact support.",
+  authentication_failed:
+    "Unable to sign in with Google. Try again or use your email and password.",
 };
-export function LoginForm({ googleError }: { googleError?: string | undefined }) {
+export function LoginForm({
+  googleError,
+}: {
+  googleError?: string | undefined;
+}) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [error, setError] = useState(googleError && Object.hasOwn(googleErrors, googleError) ? googleErrors[googleError] ?? "" : "");
+  const [error, setError] = useState(
+    googleError && Object.hasOwn(googleErrors, googleError)
+      ? (googleErrors[googleError] ?? "")
+      : "",
+  );
   const [login, { isLoading }] = useLoginMutation();
   const router = useRouter();
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -57,7 +69,14 @@ export function LoginForm({ googleError }: { googleError?: string | undefined })
           onChange={(e) => setEmail(e.target.value)}
         />
       </label>
-      <AuthField label="Password" type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} />
+      <AuthField
+        label="Password"
+        type="password"
+        autoComplete="current-password"
+        required
+        value={password}
+        onChange={(e) => setPassword(e.target.value)}
+      />
       <Link
         href="/forgot-password"
         className="block text-right text-sm text-primary"
@@ -68,7 +87,8 @@ export function LoginForm({ googleError }: { googleError?: string | undefined })
         {isLoading ? "Signing in…" : "Sign in"}
       </Button>
       <div className="flex items-center gap-3 text-xs text-muted-foreground">
-        <span className="h-px flex-1 bg-border" /> or <span className="h-px flex-1 bg-border" />
+        <span className="h-px flex-1 bg-border" /> or{" "}
+        <span className="h-px flex-1 bg-border" />
       </div>
       <GoogleLoginButton disabled={isLoading} />
     </form>
