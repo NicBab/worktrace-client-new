@@ -25,4 +25,4 @@ export interface Replacement { approval: string; uri: string; expiresAt: string 
 export const requestRecoveryEmail = () => post<{ expiresAt: string }>("recovery/email/request", {});
 export const verifyRecoveryEmail = (code: string) => post<Replacement>("recovery/email/verify", { code });
 export const beginSelfRecovery = (code: string, method: "TOTP" | "RECOVERY") => post<Replacement>("recovery/self", { code, method });
-export const confirmRecovery = (approval: string, code: string) => post<{ recoveryCodes: string[]; signInRequired: true }>("recovery/confirm", { approval, code });
+export const confirmRecovery = (approval: string, code: string) => post<{ recoveryCodes: string[]; signInRequired?: true; redirectUrl?: string }>("recovery/confirm", { approval, code });
