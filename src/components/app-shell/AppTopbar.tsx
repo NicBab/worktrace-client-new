@@ -1,10 +1,6 @@
 "use client";
 import {
   Building2,
-  Search,
-  Sun,
-  Moon,
-  Bell,
   Plus,
   ChevronDown,
   Menu,
@@ -17,6 +13,7 @@ import {
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import { TopbarActions } from "@/components/ui/TopbarActions";
 import { LocationSelector } from "@/features/locations/LocationControls";
 import { useState, useEffect, useRef } from "react";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
@@ -44,7 +41,6 @@ export function AppTopbar({
     ["OWNER", "ADMIN", "MANAGER", "ACCOUNTING"].includes(m.role),
   );
   const router = useRouter();
-  const [light, setLight] = useState(false);
   const [menu, setMenu] = useState<"organization" | "user" | null>(null);
   const headerRef = useRef<HTMLElement>(null);
   const organizationRef = useRef<HTMLDivElement>(null);
@@ -81,7 +77,7 @@ export function AppTopbar({
   return (
     <header
       ref={headerRef}
-      className="sticky top-0 z-30 flex h-14 shrink-0 items-center gap-2 border-b border-border bg-background/80 px-3 backdrop-blur md:px-4"
+      className="sticky top-0 z-30 flex h-14 shrink-0 items-center gap-2 border-b border-border bg-background px-3 md:px-4"
     >
       <button
         onClick={onMenu}
@@ -91,7 +87,7 @@ export function AppTopbar({
         <Menu className="size-4" />
       </button>
       <div className="flex min-w-0 flex-1 items-center gap-1 md:flex-none md:gap-2">
-        <div ref={organizationRef} className="relative min-w-0">
+        <div ref={organizationRef} className="relative min-w-0 md:border-r md:border-border md:pr-3">
           <button
             type="button"
             aria-expanded={menu === "organization"}
@@ -104,7 +100,7 @@ export function AppTopbar({
               <Building2 className="size-5" />
             </span>
             <span className="min-w-0">
-              <span className="block max-w-[20vw] truncate text-sm font-medium md:max-w-36">
+              <span className="block max-w-[20vw] truncate text-sm font-medium md:max-w-40">
                 {active?.organization.name ?? "Select organization"}
               </span>
               <span className="block text-xs text-muted-foreground">
@@ -114,7 +110,7 @@ export function AppTopbar({
             <ChevronsUpDown className="size-4 shrink-0 text-muted-foreground" />
           </button>
           {menu === "organization" && (
-            <div className="absolute left-0 top-full z-50 mt-2 w-72 max-w-[90vw] rounded-xl border border-border bg-popover shadow-xl">
+            <div className="absolute left-0 top-full z-50 mt-2 w-64 max-w-[90vw] rounded-xl border border-border bg-popover shadow-xl">
               <p className="px-4 pb-1 pt-3 text-xs font-semibold text-muted-foreground">
                 Your organizations
               </p>
@@ -167,7 +163,6 @@ export function AppTopbar({
         </div>
         {active && (
           <>
-            <div className="h-8 w-px shrink-0 bg-border" aria-hidden="true" />
             <LocationSelector
               key={active.organizationId}
               organizationId={active.organizationId}
@@ -176,41 +171,8 @@ export function AppTopbar({
           </>
         )}
       </div>
-      <button
-        disabled
-        title="Global search not implemented"
-        className="ml-auto hidden h-9 w-56 items-center gap-2 rounded-lg border border-border bg-muted/30 px-3 text-sm text-muted-foreground xl:flex"
-      >
-        <Search className="size-3.5" />
-        <span className="flex-1 text-left">Search...</span>
-        <kbd className="rounded border px-1 text-xs">⌘K</kbd>
-      </button>
-      <button
-        aria-label="Toggle theme"
-        onClick={() => {
-          document.documentElement.classList.toggle("theme-light", !light);
-          setLight(!light);
-        }}
-        className="ml-auto grid size-9 place-items-center rounded-md hover:bg-accent xl:ml-0"
-      >
-        {light ? <Moon className="size-4" /> : <Sun className="size-4" />}
-      </button>
-      <button
-        disabled
-        title="Notifications not implemented"
-        className="hidden size-9 place-items-center sm:grid"
-      >
-        <Bell className="size-4" />
-      </button>
-      <button
-        disabled
-        title="Work orders not implemented"
-        className="hidden h-9 items-center gap-1.5 rounded-lg bg-primary px-3 text-sm font-medium text-primary-foreground xl:flex"
-      >
-        <Plus className="size-4" />
-        Create Work Order
-      </button>
-      <div className="mx-1 h-5 w-px bg-border" />
+      <TopbarActions />
+      <div className="mx-1 h-6 w-px bg-border" />
       <div ref={userRef} className="relative shrink-0">
         <button
           type="button"

@@ -1,4 +1,12 @@
+"use client";
+
+import { useEffect, useState } from "react";
 import {
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  MapPin,
+  Circle,
   Radio,
   Users,
   FolderKanban,
@@ -6,18 +14,10 @@ import {
   Warehouse,
   Truck,
   Car,
-  DollarSign,
-  FilePlus,
-  ClipboardCheck,
   Receipt,
-  RotateCcw,
-  Wallet,
-  TrendingUp,
-  BookOpen,
   FolderOpen,
   Tags,
   ScrollText,
-  Sparkles,
   LayoutDashboard,
   ClipboardList,
   UsersRound,
@@ -59,22 +59,23 @@ const icons: Record<string, typeof LayoutDashboard> = {
   Fleet: Car,
   Maintenance: Wrench,
   "Tool Checkout": Hammer,
-  Overview: DollarSign,
+  Overview: Circle,
   Estimates: FileText,
-  "Change Orders": FilePlus,
-  "Billing Review": ClipboardCheck,
+  "Change Orders": Circle,
+  "Billing Review": Circle,
   Invoices: Receipt,
   Payments: CreditCard,
-  "Credit Memos": RotateCcw,
-  Expenses: Wallet,
-  "Job Costing": TrendingUp,
-  "Rate Books": BookOpen,
+  "Credit Memos": Circle,
+  Expenses: Circle,
+  "Job Costing": Circle,
+  "Rate Books": Circle,
   Documents: FolderOpen,
   Analytics: ChartNoAxesColumn,
   "Document Analytics": ChartNoAxesColumn,
   "Customer Portal": Globe,
   "Employee Portal": HardHat,
   Team: UsersRound,
+  Locations: MapPin,
   Crews: Users,
   "Roles & Permissions": ShieldCheck,
   "Financial Settings": Settings,
@@ -85,69 +86,72 @@ const icons: Record<string, typeof LayoutDashboard> = {
   Integrations: Plug,
   "Audit Log": ScrollText,
   "Enterprise Platform": Building2,
-  "AI Platform": Sparkles,
+  "AI Platform": Circle,
 };
+const implementedPaths = new Set<string>([
+  "/dashboard", "/admin/team", "/customers", "/timesheets", "/portal", "/employee",
+]);
+
 export function AppSidebar({ onNavigate }: { onNavigate: () => void }) {
   const pathname = usePathname();
+  const activePath = navigation.flatMap((section) => [...section.items])
+    .filter((item) => pathname === item.path || pathname.startsWith(`${item.path}/`))
+    .sort((a, b) => b.path.length - a.path.length)[0]?.path;
+  const activeSection = navigation.find((section) => section.items.some((item) => item.path === activePath))?.label;
+  const [openSections, setOpenSections] = useState<Record<string, boolean>>(() =>
+    activeSection ? { [activeSection]: true } : {},
+  );
+  const [collapsed, setCollapsed] = useState(false);
+
+  useEffect(() => {
+    if (activeSection) setOpenSections((previous) => ({ ...previous, [activeSection]: true }));
+  }, [activeSection]);
+
+  function renderItem(item: { label: string; path: string }) {
+    const Icon = icons[item.label] ?? Circle;
+    const active = activePath === item.path;
+    const className = `group flex h-9 items-center gap-2.5 rounded-lg px-2.5 text-sm font-medium transition-colors ${collapsed ? "justify-center px-0" : ""} ${active ? "bg-primary/10 text-primary" : "text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"}`;
+    const content = <><Icon className="size-4 shrink-0" />{!collapsed && <span className="flex-1 truncate">{item.label}</span>}</>;
+    return implementedPaths.has(item.path) ? (
+      <Link key={item.path} href={item.path} onClick={onNavigate} aria-current={active ? "page" : undefined} aria-label={item.label} title={collapsed ? item.label : undefined} className={className}>{content}</Link>
+    ) : (
+      <span key={item.path} aria-disabled="true" aria-label={item.label} title={`${item.label} — Not implemented in foundation`} className={className}>{content}</span>
+    );
+  }
+
   return (
-    <aside className="flex h-full w-60 flex-col border-r border-sidebar-border bg-sidebar">
-      <div className="flex h-14 shrink-0 items-center border-b border-sidebar-border px-3">
-        <Logo />
+    <aside className={`flex h-full shrink-0 flex-col border-r border-sidebar-border bg-sidebar ${collapsed ? "w-[60px]" : "w-60"}`}>
+      <div className={`flex h-14 shrink-0 items-center border-b border-sidebar-border ${collapsed ? "justify-center" : "px-3"}`}>
+        <Logo showText={!collapsed} />
       </div>
-      <nav
-        aria-label="Primary"
-        className="flex-1 space-y-5 overflow-y-auto px-2 py-3"
-      >
-        {navigation.map((section) => (
-          <div key={section.label} className="space-y-0.5">
-            <p className="px-2.5 pb-1 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
-              {section.label}
-            </p>
-            {section.items.map((item) => {
-              const Icon = icons[item.label] ?? FileText;
-              return item.path === "/dashboard" ||
-                item.path === "/admin/team" ||
-                item.path === "/customers" ||
-                item.path === "/timesheets" ||
-                item.path === "/portal" ||
-                item.path === "/employee" ? (
-                <Link
-                  key={item.path}
-                  href={item.path}
-                  onClick={onNavigate}
-                  className={`flex h-9 items-center rounded-lg gap-2.5 px-2.5 text-sm font-medium ${pathname === item.path ? "bg-primary/10 text-primary" : "text-sidebar-foreground"}`}
-                >
-                  <Icon className="h-4 w-4 shrink-0" />
-                  {item.label}
-                </Link>
-              ) : (
-                <span
-                  key={item.path}
-                  aria-disabled="true"
-                  title="Not implemented in foundation"
-                  className="flex h-9 items-center rounded-lg gap-2.5 px-2.5 text-sm text-sidebar-foreground "
-                >
-                  <Icon className="h-4 w-4 shrink-0" />
-                  {item.label}
-                </span>
-              );
-            })}
-          </div>
-        ))}
+      <nav aria-label="Primary" className="flex-1 space-y-2 overflow-y-auto px-2 py-3">
+        <div className="space-y-0.5 pb-1">{renderItem({ label: "Dashboard", path: "/dashboard" })}</div>
+        {navigation.map((section) => {
+          const isOpen = collapsed || !!openSections[section.label];
+          return (
+            <div key={section.label} className="space-y-0.5">
+              {!collapsed && <button type="button" aria-expanded={isOpen} onClick={() => setOpenSections((previous) => ({ ...previous, [section.label]: !previous[section.label] }))} className={`flex h-8 w-full items-center justify-between gap-2 rounded-lg px-2.5 text-[10px] font-semibold uppercase tracking-wider transition-colors ${activeSection === section.label ? "text-primary" : "text-muted-foreground/70 hover:bg-sidebar-accent hover:text-foreground"}`}>
+                <span className="truncate">{section.label}</span>
+                {isOpen ? <ChevronDown className="size-3.5 shrink-0" /> : <ChevronRight className="size-3.5 shrink-0" />}
+              </button>}
+              {collapsed && section.label === "Portal" && <div className="my-1 border-t border-sidebar-border" />}
+              {isOpen && section.items.map(renderItem)}
+            </div>
+          );
+        })}
       </nav>
-      <div className="flex items-center gap-3 overflow-hidden whitespace-nowrap border-t border-sidebar-border px-2 py-2 text-xs text-muted-foreground">
-        <span className="flex items-center gap-1 rounded bg-muted px-2 py-1 text-foreground">
-          <Star className="size-3" />
-          Favorites
-        </span>
-        <span className="flex items-center gap-1">
-          <Pin className="size-3" />
-          Pinned
-        </span>
-        <span className="flex items-center gap-1">
-          <Clock className="size-3" />
-          Recent
-        </span>
+      {!collapsed && <div className="hidden shrink-0 border-t border-sidebar-border lg:block">
+        <div className="flex items-center gap-3 overflow-hidden whitespace-nowrap border-b border-sidebar-border px-2 py-2 text-xs text-muted-foreground">
+          <span className="flex items-center gap-1 rounded bg-muted px-2 py-1 text-foreground"><Star className="size-3" />Favorites</span>
+          <span className="flex items-center gap-1"><Pin className="size-3" />Pinned</span>
+          <span className="flex items-center gap-1"><Clock className="size-3" />Recent</span>
+        </div>
+        <p className="px-2 py-4 text-center text-xs text-muted-foreground">No favorites yet</p>
+      </div>}
+      <div className="hidden shrink-0 border-t border-sidebar-border p-2 lg:block">
+        <button type="button" aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"} aria-expanded={!collapsed} onClick={() => setCollapsed((previous) => !previous)} className="flex h-9 w-full items-center gap-2.5 rounded-lg px-2.5 text-sm text-muted-foreground transition-colors hover:bg-sidebar-accent hover:text-foreground">
+          {collapsed ? <ChevronRight className="mx-auto size-4" /> : <><ChevronLeft className="size-4" /><span>Collapse</span></>}
+        </button>
       </div>
     </aside>
   );

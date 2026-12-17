@@ -3,20 +3,12 @@ export const navigation = [
     label: "Main",
     items: [
       {
-        label: "Dashboard",
-        path: "/dashboard",
-      },
-      {
         label: "Work Orders",
         path: "/work-orders",
       },
       {
         label: "Dispatch",
         path: "/dispatch",
-      },
-      {
-        label: "My Work",
-        path: "/my-work",
       },
       {
         label: "Customers",
@@ -160,6 +152,7 @@ export const navigation = [
         label: "Crews",
         path: "/admin/crews",
       },
+      { label: "Locations", path: "/admin/locations" },
       {
         label: "Roles & Permissions",
         path: "/admin/roles",
