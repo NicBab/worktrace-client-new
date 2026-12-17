@@ -1,18 +1,26 @@
 "use client";
+import { CreateFieldReportDialog } from "./CreateFieldReportDialog";
 import { useState } from "react";
-import { FileText, ShieldCheck, Clock } from "lucide-react";
-import { SectionCard } from "@/components/ui/WorkspaceTable";
-const views = [
-  { label: "Daily Labor Reports", icon: FileText, columns: ["Report", "Job", "Work date", "Hours", "Status"], action: "New labor report" },
-  { label: "Safety Reports", icon: ShieldCheck, columns: ["Report", "Job", "Work date", "Risk", "Status"], action: "New safety report" },
-  { label: "Timesheets", icon: Clock, columns: ["Timesheet", "Pay period", "Paid hours", "Status"], action: "New timesheet" },
-];
+import { Clock, FileText, ShieldCheck, Plus } from "lucide-react";
+import { EmployeeTimesheetEditor } from "./EmployeeTimesheetEditor";
+import { EmployeeFieldReportEditor } from "./EmployeeFieldReportEditor";
+import { Button } from "@/components/ui/Button";
+import { EmployeeReportTable } from "./EmployeeReportTable";
+import { useEmployeeReports, type ReportKind } from "../reports/report.types";
+const tabs = [{ kind: "dlr", label: "Daily Labor Reports", icon: FileText, action: "New DLR" }, { kind: "safety", label: "Safety Reports", icon: ShieldCheck, action: "New Safety Report" }, { kind: "timesheets", label: "Timesheets", icon: Clock, action: "New timesheet" }] as const;
 export function EmployeeReports() {
-  const [selected, setSelected] = useState(0);
-  const view = views[selected];
-  return <section className="space-y-4">
-    <header className="flex flex-wrap items-center justify-between gap-3"><div><h1 className="text-xl font-semibold">My Reports</h1><p className="text-sm text-muted-foreground">Daily labor reports, safety reports, and weekly timesheets.</p></div><button disabled title="Available when the business module is connected" className="rounded-md bg-primary px-3 py-2 text-sm text-primary-foreground opacity-50">{view.action}</button></header>
-    <div className="flex flex-wrap gap-2" aria-label="Report views">{views.map(({label,icon: Icon},i)=><button key={label} type="button" aria-pressed={selected===i} onClick={()=>setSelected(i)} className={`flex h-9 items-center gap-2 rounded-lg border px-3 text-sm ${selected===i ? "border-primary/40 bg-primary/10 text-primary" : "border-border text-muted-foreground"}`}><Icon className="size-4"/>{label}</button>)}</div>
-    <SectionCard title={view.label}><div className="overflow-x-auto"><table className="w-full text-sm"><thead><tr className="border-b border-border">{view.columns.map(col=><th key={col} scope="col" className="whitespace-nowrap px-3 py-2 text-left text-xs font-medium text-muted-foreground">{col}</th>)}</tr></thead><tbody><tr><td colSpan={view.columns.length} className="px-4 py-10 text-center text-sm text-muted-foreground">Records will be available when this module is connected.</td></tr></tbody></table></div></SectionCard>
-  </section>;
+ 
+ const [kind, setKind] = useState<ReportKind>("dlr");
+ const [pending, setPending] = useState<string | null>(null);
+ const gateway = useEmployeeReports();
+ const { records, connected } = gateway;
+ const [creating,setCreating]=useState(false);
+ const allRecords=records;
+ const view = tabs.find(t => t.kind === kind)!;
+ function select(next: ReportKind) { setKind(next); setPending(null); }
+ function open(id: string) { setPending(id); }
+ if(pending && kind!=="timesheets") return <EmployeeFieldReportEditor key={pending} kind={kind} report={allRecords.find(r=>r.id===pending)} onBack={()=>setPending(null)} onDelete={gateway.deleteDraft?async id=>{await gateway.deleteDraft!(id);setPending(null);}:undefined}/>;
+ return <section className="space-y-4"><header className="flex flex-wrap items-start justify-between gap-3"><div><h1 className="text-xl font-semibold">My Reports</h1><p className="mt-1 text-sm text-muted-foreground">Daily labor reports, safety reports, and weekly timesheets.</p></div><Button className="gap-2" onClick={() => kind==="timesheets"?setPending("new"):setCreating(true)}><Plus className="size-4"/>{view.action}</Button></header>
+ <nav aria-label="Report views" className="flex flex-wrap gap-2">{tabs.map(({kind: key,label,icon: Icon}) => <button key={key} type="button" aria-pressed={kind===key} onClick={() => select(key)} className={`flex items-center gap-2 rounded-lg border px-3 py-2 text-sm ${kind===key ? "border-primary/40 bg-primary/10 text-primary" : "border-border text-muted-foreground hover:bg-accent"}`}><Icon className="size-4"/>{label}</button>)}</nav>
+ {pending ? <EmployeeTimesheetEditor key={pending} report={allRecords.find(r=>r.id===pending)} onBack={()=>setPending(null)}/> : <EmployeeReportTable key={kind} kind={kind} records={allRecords.filter(r=>r.kind===kind)} connected={connected} onOpen={open}/>}{creating&&kind!=="timesheets"&&<CreateFieldReportDialog kind={kind} jobs={gateway.jobs} onClose={()=>setCreating(false)} onCreate={gateway.createDraft?async job=>{await gateway.createDraft!(kind,job);setPending(null);}:undefined}/>}</section>;
 }
