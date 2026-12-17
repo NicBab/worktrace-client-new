@@ -1,0 +1,12 @@
+"use client";
+import Link from "next/link";
+import { Clock, FileText, ShieldCheck } from "lucide-react";
+import { useEmployeeRevisions, revisionAge } from "../revisions/revisions";
+export function EmployeeRevisions() {
+  const rows = useEmployeeRevisions();
+  return <section className="wt-surface overflow-hidden"><header className="border-b border-border px-4 py-3"><h2 className="text-sm font-semibold">Notifications</h2><p className="text-xs text-muted-foreground">Reports and timesheets sent back for correction</p></header><div className="overflow-x-auto"><table className="w-full text-left text-sm"><thead className="border-b border-border text-xs text-muted-foreground"><tr>{["Report", "Type", "Reason", "Updated", ""].map((label, i) => <th key={i} scope="col" className="whitespace-nowrap px-4 py-2 font-medium">{label}</th>)}</tr></thead><tbody>{rows.length === 0 && <tr><td colSpan={5} className="px-4 py-8 text-center text-sm text-muted-foreground">No reports or timesheets need revision.</td></tr>}{rows.map(row => <tr key={row.id} className="border-b border-border last:border-0"><td className="whitespace-nowrap px-4 py-3">{row.number}</td><td className="whitespace-nowrap px-4 py-3 text-muted-foreground">{row.type}</td><td className="max-w-xs truncate px-4 py-3 text-muted-foreground" title={row.reason}>{row.reason}</td><td className="whitespace-nowrap px-4 py-3 text-muted-foreground">{revisionAge(row.updatedAt)}</td><td className="px-4 py-3"><Link className="text-primary hover:underline" href={row.href}>Open</Link></td></tr>)}</tbody></table></div></section>;
+}
+export function RevisionNotifications({ onOpen }: { onOpen: () => void }) {
+  const rows = useEmployeeRevisions();
+  return <div>{rows.length === 0 && <p className="px-4 py-8 text-center text-sm text-muted-foreground">No reports or timesheets need revision.</p>}{rows.map(row => { const Icon = row.type === "Timesheet" ? Clock : row.type === "Safety Report" ? ShieldCheck : FileText; return <Link key={row.id} href={row.href} onClick={onOpen} className="flex gap-3 border-b border-border px-4 py-5 hover:bg-accent/30"><span className="grid size-9 shrink-0 place-items-center rounded-lg bg-amber-500/10 text-amber-400"><Icon className="size-4"/></span><div className="min-w-0"><p className="text-sm font-medium">{row.number} needs revision</p><p className="mt-1 text-sm text-muted-foreground">{row.reason}</p><p className="mt-1 text-xs text-muted-foreground">{revisionAge(row.updatedAt)}</p></div></Link>; })}</div>;
+}
