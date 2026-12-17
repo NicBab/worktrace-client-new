@@ -22,12 +22,12 @@ export function ProjectForm({
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center overflow-hidden bg-black/60 p-4">
       <form
-      style={{
-  width: "100%",
-  maxWidth: "640px",
-  minWidth: 0,
-  boxSizing: "border-box",
-}}
+        style={{
+          width: "100%",
+          maxWidth: "640px",
+          minWidth: 0,
+          boxSizing: "border-box",
+        }}
         role="dialog"
         aria-modal="true"
         aria-label={project ? "Edit Project" : "New Project"}
@@ -83,12 +83,12 @@ export function ProjectForm({
           </p>
         </header>
         <div
-  className="grid min-w-0 grid-cols-1 gap-x-4 gap-y-5 sm:grid-cols-2"
-  style={{
-    rowGap: "20px",
-    columnGap: "16px",
-  }}
->
+          className="grid min-w-0 grid-cols-1 gap-x-4 gap-y-5 sm:grid-cols-2"
+          style={{
+            rowGap: "20px",
+            columnGap: "16px",
+          }}
+        >
           <label className="min-w-0 space-y-1.5 text-sm">
             Project Name *
             <input
