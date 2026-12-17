@@ -7,7 +7,7 @@ export interface EmployeeRecord {
   role: MembershipRole;
   status: MemberStatus;
   joinedAt: string | null;
-  user: { firstName: string; lastName: string; email: string };
+  user: { firstName: string; lastName: string; email: string; phone?: string | null };
 }
 export interface Employee extends EmployeeRecord {
   canManage: boolean;
