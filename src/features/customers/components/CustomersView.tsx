@@ -1,6 +1,18 @@
 "use client";
 import { useState, useRef, useEffect } from "react";
-import { ArrowLeft, Users, Globe, Plus, Search, ChevronLeft, ChevronRight, X, Building2, UserPlus, PauseCircle } from "lucide-react";
+import {
+  ArrowLeft,
+  Users,
+  Globe,
+  Plus,
+  Search,
+  ChevronLeft,
+  ChevronRight,
+  X,
+  Building2,
+  UserPlus,
+  PauseCircle,
+} from "lucide-react";
 import { useAppSelector } from "@/store/hooks";
 import { selectActiveOrganizationId } from "@/store/slices/workspaceSlice";
 import { useCustomersQuery } from "@/store/api/customersApi";
@@ -13,7 +25,11 @@ import { CustomerAccess } from "./CustomerAccess";
 import { CustomerFormDialog } from "./CustomerFormDialog";
 import { customerTypes, customerStatuses, label } from "../customer.config";
 import { CustomerDetail } from "./CustomerDetail";
-import { CustomerStatus, ExportCustomers, displayCustomerNumber } from "./CustomerPresentation";
+import {
+  CustomerStatus,
+  ExportCustomers,
+  displayCustomerNumber,
+} from "./CustomerPresentation";
 import type { Customer } from "../customer.types";
 export function CustomersView({ portal = false }: { portal?: boolean }) {
   const id = useAppSelector(selectActiveOrganizationId);
@@ -41,7 +57,8 @@ function Workspace({
     [customerTypeName, setType] = useState("");
   const accessDialog = useRef<HTMLDialogElement>(null);
   useEffect(() => {
-    if (selected && accessDialog.current && !accessDialog.current.open) accessDialog.current.showModal();
+    if (selected && accessDialog.current && !accessDialog.current.open)
+      accessDialog.current.showModal();
   }, [selected]);
   const query = useCustomersQuery({
     organizationId,
@@ -57,23 +74,85 @@ function Workspace({
   const canManage =
     role !== undefined && ["OWNER", "ADMIN", "MANAGER"].includes(role);
   const rows = query.currentData?.customers ?? [];
-  const metrics = useCustomersQuery({organizationId,page:1},{skip:portal});
+  const metrics = useCustomersQuery(
+    { organizationId, page: 1 },
+    { skip: portal },
+  );
   const metricRows = metrics.currentData?.customers;
-  const detail = rows.find(r=>r.id===detailId);
+  const detail = rows.find((r) => r.id === detailId);
   function open(row?: Customer) {
     setEditId(row?.id);
     setEditing(true);
   }
-  if (!portal && detail) return <><CustomerDetail key={detail.id} customer={detail} canManage={canManage} back={()=>setDetailId(null)} edit={()=>open(detail)}/>{editing&&<CustomerFormDialog organizationId={organizationId} customer={detail} close={()=>setEditing(false)}/>}</>;
+  if (!portal && detail)
+    return (
+      <>
+        <CustomerDetail
+          key={detail.id}
+          customer={detail}
+          canManage={canManage}
+          back={() => setDetailId(null)}
+          edit={() => open(detail)}
+        />
+        {editing && (
+          <CustomerFormDialog
+            organizationId={organizationId}
+            customer={detail}
+            close={() => setEditing(false)}
+          />
+        )}
+      </>
+    );
   return (
     <div className="space-y-6 wt-animate-in">
       <header className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
         <div className="min-w-0 flex-1 space-y-1.5">
-          <nav className="flex items-center gap-2 text-xs text-muted-foreground"><button type="button" onClick={()=>router.back()} className="inline-flex items-center gap-1 hover:text-foreground"><ArrowLeft className="size-3.5"/>Back</button><span className="opacity-50">/</span><span className="text-foreground">{portal ? "Customer Portal" : "Customers"}</span></nav>
-          <div className="flex items-center gap-2.5"><span className="grid size-8 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary ring-1 ring-primary/15">{portal ? <Globe className="size-4"/> : <Users className="size-4"/>}</span><h1 className="text-xl font-semibold tracking-tight">{portal ? "Customer Portal" : "Customers"}</h1></div>
-          <p className="text-sm text-muted-foreground">{portal ? "Manage customer access and invitations." : "Your commercial source of truth for every company receiving service."}</p>
+          <nav className="flex items-center gap-2 text-xs text-muted-foreground">
+            <button
+              type="button"
+              onClick={() => router.back()}
+              className="inline-flex items-center gap-1 hover:text-foreground"
+            >
+              <ArrowLeft className="size-3.5" />
+              Back
+            </button>
+            <span className="opacity-50">/</span>
+            <span className="text-foreground">
+              {portal ? "Customer Portal" : "Customers"}
+            </span>
+          </nav>
+          <div className="flex items-center gap-2.5">
+            <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary ring-1 ring-primary/15">
+              {portal ? (
+                <Globe className="size-4" />
+              ) : (
+                <Users className="size-4" />
+              )}
+            </span>
+            <h1 className="text-xl font-semibold tracking-tight">
+              {portal ? "Customer Portal" : "Customers"}
+            </h1>
+          </div>
+          <p className="text-sm text-muted-foreground">
+            {portal
+              ? "Manage customer access and invitations."
+              : "Your commercial source of truth for every company receiving service."}
+          </p>
         </div>
-        {!portal && <div className="flex shrink-0 items-center gap-2"><ExportCustomers rows={rows}/>{canManage && <Button className="!h-8 !gap-1 !px-3 !py-0 !text-xs" onClick={()=>open()}><Plus className="size-3.5"/>New Customer</Button>}</div>}
+        {!portal && (
+          <div className="flex shrink-0 items-center gap-2">
+            <ExportCustomers rows={rows} />
+            {canManage && (
+              <Button
+                className="!h-8 !gap-1 !px-3 !py-0 !text-xs"
+                onClick={() => open()}
+              >
+                <Plus className="size-3.5" />
+                New Customer
+              </Button>
+            )}
+          </div>
+        )}
       </header>
       {editing && (
         <CustomerFormDialog
@@ -82,7 +161,48 @@ function Workspace({
           close={() => setEditing(false)}
         />
       )}
-      {!portal && <div className="grid grid-cols-2 gap-3 md:grid-cols-4">{[{title:"Total Customers",icon:Users,value:metricRows?.length,tone:"text-primary"},{title:"Active",icon:Building2,value:metricRows?.filter(r=>r.status==='active').length,tone:"text-emerald-500"},{title:"Prospects",icon:UserPlus,value:metricRows?.filter(r=>r.status==='prospect').length,tone:"text-sky-500"},{title:"On Hold / Inactive",icon:PauseCircle,value:metricRows?.filter(r=>r.status==='on_hold'||r.status==='inactive').length,tone:"text-muted-foreground"}].map(m=><div key={m.title} className="wt-surface p-4"><div className="flex items-center justify-between gap-2 text-xs font-medium text-muted-foreground">{m.title}<m.icon className={`size-4 ${m.tone}`}/></div><p className="mt-1 text-2xl font-semibold">{metricRows && metricRows.length<50 ? m.value : '—'}</p></div>)}</div>}
+      {!portal && (
+        <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+          {[
+            {
+              title: "Total Customers",
+              icon: Users,
+              value: metricRows?.length,
+              tone: "text-primary",
+            },
+            {
+              title: "Active",
+              icon: Building2,
+              value: metricRows?.filter((r) => r.status === "active").length,
+              tone: "text-emerald-500",
+            },
+            {
+              title: "Prospects",
+              icon: UserPlus,
+              value: metricRows?.filter((r) => r.status === "prospect").length,
+              tone: "text-sky-500",
+            },
+            {
+              title: "On Hold / Inactive",
+              icon: PauseCircle,
+              value: metricRows?.filter(
+                (r) => r.status === "on_hold" || r.status === "inactive",
+              ).length,
+              tone: "text-muted-foreground",
+            },
+          ].map((m) => (
+            <div key={m.title} className="wt-surface p-4">
+              <div className="flex items-center justify-between gap-2 text-xs font-medium text-muted-foreground">
+                {m.title}
+                <m.icon className={`size-4 ${m.tone}`} />
+              </div>
+              <p className="mt-1 text-2xl font-semibold">
+                {metricRows && metricRows.length < 50 ? m.value : "—"}
+              </p>
+            </div>
+          ))}
+        </div>
+      )}
       <section className="wt-surface overflow-hidden">
         <header className="flex flex-col sm:flex-row gap-2 p-3 border-b border-border">
           <div className="relative flex-1">
@@ -163,10 +283,29 @@ function Workspace({
               </thead>
               <tbody>
                 {rows.map((r) => (
-                  <tr key={r.id} onClick={portal ? undefined : () => setDetailId(r.id)} className={`border-t border-border/50 hover:bg-muted/30 transition-colors ${portal ? "" : "cursor-pointer"}`}>
+                  <tr
+                    key={r.id}
+                    onClick={portal ? undefined : () => setDetailId(r.id)}
+                    className={`border-t border-border/50 hover:bg-muted/30 transition-colors ${portal ? "" : "cursor-pointer"}`}
+                  >
                     <td className="px-4 py-3 font-medium break-words">
-                      {portal ? r.name : <button type="button" className="block cursor-pointer text-left hover:text-primary" onClick={(event)=>{event.stopPropagation();setDetailId(r.id);}}>{r.name}</button>}
-                      <p className="font-mono text-xs font-normal text-muted-foreground">{displayCustomerNumber(r.customerNumber)}</p>
+                      {portal ? (
+                        r.name
+                      ) : (
+                        <button
+                          type="button"
+                          className="block cursor-pointer text-left hover:text-primary"
+                          onClick={(event) => {
+                            event.stopPropagation();
+                            setDetailId(r.id);
+                          }}
+                        >
+                          {r.name}
+                        </button>
+                      )}
+                      <p className="font-mono text-xs font-normal text-muted-foreground">
+                        {displayCustomerNumber(r.customerNumber)}
+                      </p>
                     </td>
                     <td className="hidden px-4 py-3 text-muted-foreground md:table-cell">
                       {r.customerTypeName}
@@ -180,31 +319,37 @@ function Workspace({
                         "—"}
                     </td>
                     <td className="px-4 py-3 whitespace-nowrap">
-                      <CustomerStatus status={r.status}/>
+                      <CustomerStatus status={r.status} />
                     </td>
                     <td className="hidden px-4 py-3 text-xs text-muted-foreground lg:table-cell">
-                      {new Date(r.updatedAt).toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"})}
+                      {new Date(r.updatedAt).toLocaleDateString("en-US", {
+                        month: "short",
+                        day: "numeric",
+                        year: "numeric",
+                      })}
                     </td>
-                    {portal && <td>
-                      <div className="flex flex-col items-start gap-2 px-3 py-2 sm:flex-row sm:gap-3">
-                        {canManage && (
-                          <>
-                            <button
-                              className="cursor-pointer whitespace-nowrap text-primary"
-                              onClick={() => open(r)}
-                            >
-                              Edit
-                            </button>
-                            <button
-                              className="cursor-pointer whitespace-nowrap text-primary"
-                              onClick={() => setSelected(r.id)}
-                            >
-                              Manage access
-                            </button>
-                          </>
-                        )}
-                      </div>
-                    </td>}
+                    {portal && (
+                      <td>
+                        <div className="flex flex-col items-start gap-2 px-3 py-2 sm:flex-row sm:gap-3">
+                          {canManage && (
+                            <>
+                              <button
+                                className="cursor-pointer whitespace-nowrap text-primary"
+                                onClick={() => open(r)}
+                              >
+                                Edit
+                              </button>
+                              <button
+                                className="cursor-pointer whitespace-nowrap text-primary"
+                                onClick={() => setSelected(r.id)}
+                              >
+                                Manage access
+                              </button>
+                            </>
+                          )}
+                        </div>
+                      </td>
+                    )}
                   </tr>
                 ))}
               </tbody>
@@ -225,30 +370,62 @@ function Workspace({
             )}
           </div>
         )}
-        {(page > 1 || rows.length >= 50) && <div className="flex items-center justify-end gap-3 border-t border-border p-3 text-sm">
-          <button type="button" aria-label="Previous page" title="Previous page"
-            className="inline-flex h-8 w-8 items-center justify-center rounded-md text-muted-foreground hover:text-foreground disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
-            disabled={page === 1 || query.isFetching}
-            onClick={() => { setPage((p) => p - 1); setSelected(null); }}>
-            <ChevronLeft className="h-4 w-4" aria-hidden="true" />
-          </button>
-          <span className="text-muted-foreground">Page {page}</span>
-          <button type="button" aria-label="Next page" title="Next page"
-            className="inline-flex h-8 w-8 items-center justify-center rounded-md text-muted-foreground hover:text-foreground disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
-            disabled={rows.length < 50 || query.isFetching}
-            onClick={() => { setPage((p) => p + 1); setSelected(null); }}>
-            <ChevronRight className="h-4 w-4" aria-hidden="true" />
-          </button>
-        </div>}
+        {(page > 1 || rows.length >= 50) && (
+          <div className="flex items-center justify-end gap-3 border-t border-border p-3 text-sm">
+            <button
+              type="button"
+              aria-label="Previous page"
+              title="Previous page"
+              className="inline-flex h-8 w-8 items-center justify-center rounded-md text-muted-foreground hover:text-foreground disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+              disabled={page === 1 || query.isFetching}
+              onClick={() => {
+                setPage((p) => p - 1);
+                setSelected(null);
+              }}
+            >
+              <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+            </button>
+            <span className="text-muted-foreground">Page {page}</span>
+            <button
+              type="button"
+              aria-label="Next page"
+              title="Next page"
+              className="inline-flex h-8 w-8 items-center justify-center rounded-md text-muted-foreground hover:text-foreground disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+              disabled={rows.length < 50 || query.isFetching}
+              onClick={() => {
+                setPage((p) => p + 1);
+                setSelected(null);
+              }}
+            >
+              <ChevronRight className="h-4 w-4" aria-hidden="true" />
+            </button>
+          </div>
+        )}
       </section>
       {selected && canManage && rows.some((r) => r.id === selected) && (
-        <dialog ref={accessDialog} onClose={() => setSelected(null)} aria-labelledby="customer-access-title" className="fixed inset-0 m-auto max-h-[85vh] w-[calc(100%-2rem)] max-w-5xl overflow-y-auto rounded-xl border border-border bg-card p-6 text-foreground shadow-xl backdrop:bg-black/60">
+        <dialog
+          ref={accessDialog}
+          onClose={() => setSelected(null)}
+          aria-labelledby="customer-access-title"
+          className="fixed inset-0 m-auto max-h-[85vh] w-[calc(100%-2rem)] max-w-5xl overflow-y-auto rounded-xl border border-border bg-card p-6 text-foreground shadow-xl backdrop:bg-black/60"
+        >
           <div className="mb-5 flex items-start justify-between gap-4">
             <div>
-              <h2 id="customer-access-title" className="text-lg font-semibold">Manage access</h2>
-              <p className="mt-1 text-sm text-muted-foreground">{rows.find((r) => r.id === selected)?.name} — Portal access</p>
+              <h2 id="customer-access-title" className="text-lg font-semibold">
+                Manage access
+              </h2>
+              <p className="mt-1 text-sm text-muted-foreground">
+                {rows.find((r) => r.id === selected)?.name} — Portal access
+              </p>
             </div>
-            <button type="button" aria-label="Close" onClick={() => accessDialog.current?.close()} className="rounded-md p-1 hover:bg-accent"><X className="size-4" /></button>
+            <button
+              type="button"
+              aria-label="Close"
+              onClick={() => accessDialog.current?.close()}
+              className="rounded-md p-1 hover:bg-accent"
+            >
+              <X className="size-4" />
+            </button>
           </div>
           <CustomerAccess key={selected} id={selected} />
         </dialog>
@@ -256,6 +433,3 @@ function Workspace({
     </div>
   );
 }
-
-
-

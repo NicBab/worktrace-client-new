@@ -22,7 +22,6 @@ export function CustomerFormDialog({
   customer?: Customer;
   close: () => void;
 }) {
-
   const [form, setForm] = useState<CustomerInput>(() => ({
     name: customer?.name ?? "",
     customerTypeName: customer?.customerTypeName ?? "Commercial",
@@ -102,7 +101,6 @@ export function CustomerFormDialog({
     e.preventDefault();
     setError("");
     if (!form.name.trim()) {
-
       setError("Customer name is required.");
       return;
     }
@@ -156,81 +154,103 @@ export function CustomerFormDialog({
       </p>
       <form onSubmit={submit}>
         <div className="mt-5 grid gap-x-4 gap-y-4 sm:grid-cols-2">
-          <h3 className="sm:col-span-2 border-b border-border pb-1 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Company</h3>
-              {field("name", "Customer name *")}
-              {field("legalName", "Legal name")}
-              {field(
-                "customerNumber",
-                "Customer number",
-                "text",
-                "Auto-assigned if blank",
-              )}
-              {select("customerTypeName", "Customer type", customerTypes)}
-              {select("industry", "Industry", industries)}
-              {field("website", "Website")}
-              {select("status", "Account status", customerStatuses)}
-          <h3 className="sm:col-span-2 mt-3 border-b border-border pb-1 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Contact</h3>
-              {field("phone", "Main phone")}
-              {field("email", "Main email", "email")}
-              {field("billingEmail", "Billing email", "email")}
-              {field("dispatchEmail", "Dispatch email", "email")}
-          <h3 className="sm:col-span-2 mt-3 border-b border-border pb-1 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Address</h3>
-              <div className="sm:col-span-2">{field("addressLine1", "Address line 1")}</div>
-              <div className="sm:col-span-2">{field("addressLine2", "Address line 2")}</div>
-              <div className="sm:col-span-2 grid grid-cols-2 gap-4 sm:grid-cols-4">{field("city", "City")}
-              {field("stateRegion", "State")}
-              {field("postalCode", "Postal code")}
-              {field("country", "Country")}</div>
-          <h3 className="sm:col-span-2 mt-3 border-b border-border pb-1 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Operational</h3>
-              {select("defaultPriority", "Default priority", [
-                "low",
-                "normal",
-                "high",
-                "urgent",
-                "emergency",
-              ])}
-              {field(
-                "preferredServiceWindow",
-                "Preferred service window",
-                "text",
-                "e.g. 8 AM – 4 PM weekdays",
-              )}
-              {(
-                [
-                  ["operationalInstructions", "Operational instructions"],
-                  ["siteAccessNotes", "Site access notes"],
-                  ["safetyRequirementsSummary", "Safety requirements summary"],
-                ] as const
-              ).map(([k, title]) => (
-                <label key={k} className="sm:col-span-2 grid gap-1.5 text-xs">
-                  {title}
-                  <textarea
-                    rows={2}
-                    className="min-h-[68px] rounded-md border border-input bg-background px-3 py-2 text-sm"
-                    value={form[k] ?? ""}
-                    onChange={(e) => set(k, e.target.value)}
-                  />
-                </label>
-              ))}
-              {(
-                [
-                  ["purchaseOrderRequired", "Purchase order required"],
-                  ["customerSignatureRequired", "Customer signature required"],
-                ] as const
-              ).map(([k, title]) => (
-                <label
-                  key={k}
-                  className="sm:col-span-2 flex items-center justify-between rounded-lg border border-border p-3 text-sm"
-                >
-                  <span>{title}<span className="block text-xs text-muted-foreground">{k === "purchaseOrderRequired" ? "Require a PO number on work orders." : "Require customer signature on completion."}</span></span>
-                  <input
-                    type="checkbox"
-                    className="peer sr-only"
-                    checked={form[k]}
-                    onChange={(e) => set(k, e.target.checked)}
-                  /><span className="relative h-5 w-9 shrink-0 rounded-full bg-muted peer-checked:bg-primary peer-focus-visible:ring-2 after:absolute after:left-0.5 after:top-0.5 after:size-4 after:rounded-full after:bg-background after:transition-transform peer-checked:after:translate-x-4" />
-                </label>
-              ))}
+          <h3 className="sm:col-span-2 border-b border-border pb-1 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+            Company
+          </h3>
+          {field("name", "Customer name *")}
+          {field("legalName", "Legal name")}
+          {field(
+            "customerNumber",
+            "Customer number",
+            "text",
+            "Auto-assigned if blank",
+          )}
+          {select("customerTypeName", "Customer type", customerTypes)}
+          {select("industry", "Industry", industries)}
+          {field("website", "Website")}
+          {select("status", "Account status", customerStatuses)}
+          <h3 className="sm:col-span-2 mt-3 border-b border-border pb-1 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+            Contact
+          </h3>
+          {field("phone", "Main phone")}
+          {field("email", "Main email", "email")}
+          {field("billingEmail", "Billing email", "email")}
+          {field("dispatchEmail", "Dispatch email", "email")}
+          <h3 className="sm:col-span-2 mt-3 border-b border-border pb-1 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+            Address
+          </h3>
+          <div className="sm:col-span-2">
+            {field("addressLine1", "Address line 1")}
+          </div>
+          <div className="sm:col-span-2">
+            {field("addressLine2", "Address line 2")}
+          </div>
+          <div className="sm:col-span-2 grid grid-cols-2 gap-4 sm:grid-cols-4">
+            {field("city", "City")}
+            {field("stateRegion", "State")}
+            {field("postalCode", "Postal code")}
+            {field("country", "Country")}
+          </div>
+          <h3 className="sm:col-span-2 mt-3 border-b border-border pb-1 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+            Operational
+          </h3>
+          {select("defaultPriority", "Default priority", [
+            "low",
+            "normal",
+            "high",
+            "urgent",
+            "emergency",
+          ])}
+          {field(
+            "preferredServiceWindow",
+            "Preferred service window",
+            "text",
+            "e.g. 8 AM – 4 PM weekdays",
+          )}
+          {(
+            [
+              ["operationalInstructions", "Operational instructions"],
+              ["siteAccessNotes", "Site access notes"],
+              ["safetyRequirementsSummary", "Safety requirements summary"],
+            ] as const
+          ).map(([k, title]) => (
+            <label key={k} className="sm:col-span-2 grid gap-1.5 text-xs">
+              {title}
+              <textarea
+                rows={2}
+                className="min-h-[68px] rounded-md border border-input bg-background px-3 py-2 text-sm"
+                value={form[k] ?? ""}
+                onChange={(e) => set(k, e.target.value)}
+              />
+            </label>
+          ))}
+          {(
+            [
+              ["purchaseOrderRequired", "Purchase order required"],
+              ["customerSignatureRequired", "Customer signature required"],
+            ] as const
+          ).map(([k, title]) => (
+            <label
+              key={k}
+              className="sm:col-span-2 flex items-center justify-between rounded-lg border border-border p-3 text-sm"
+            >
+              <span>
+                {title}
+                <span className="block text-xs text-muted-foreground">
+                  {k === "purchaseOrderRequired"
+                    ? "Require a PO number on work orders."
+                    : "Require customer signature on completion."}
+                </span>
+              </span>
+              <input
+                type="checkbox"
+                className="peer sr-only"
+                checked={form[k]}
+                onChange={(e) => set(k, e.target.checked)}
+              />
+              <span className="relative h-5 w-9 shrink-0 rounded-full bg-muted peer-checked:bg-primary peer-focus-visible:ring-2 after:absolute after:left-0.5 after:top-0.5 after:size-4 after:rounded-full after:bg-background after:transition-transform peer-checked:after:translate-x-4" />
+            </label>
+          ))}
         </div>
         {error && (
           <p role="alert" className="mt-3 text-destructive text-sm">
@@ -258,6 +278,3 @@ export function CustomerFormDialog({
     </dialog>
   );
 }
-
-
-

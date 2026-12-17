@@ -19,12 +19,19 @@ export interface CustomerInput {
   operationalInstructions?: string | null;
   siteAccessNotes?: string | null;
   safetyRequirementsSummary?: string | null;
-  customerTypeName?: "Commercial" | "Industrial" | "Government" | "Municipality" | "Utility" | "Contractor" | "Residential" | "Internal";
+  customerTypeName?:
+    | "Commercial"
+    | "Industrial"
+    | "Government"
+    | "Municipality"
+    | "Utility"
+    | "Contractor"
+    | "Residential"
+    | "Internal";
   status?: "prospect" | "active" | "on_hold" | "inactive";
   defaultPriority?: "low" | "normal" | "high" | "urgent" | "emergency";
   purchaseOrderRequired?: boolean;
   customerSignatureRequired?: boolean;
-
 }
 export interface Customer extends CustomerInput {
   id: string;

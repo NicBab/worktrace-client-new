@@ -11,8 +11,11 @@ export function SafetyBadge({ value }: { value: string }) {
             ? "bg-sky-500/10 text-sky-400"
             : "bg-muted text-muted-foreground";
   return (
-    <span className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-xs ${tone}`}>
-      <span aria-hidden="true">•</span>{value}
+    <span
+      className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-xs ${tone}`}
+    >
+      <span aria-hidden="true">•</span>
+      {value}
     </span>
   );
 }
