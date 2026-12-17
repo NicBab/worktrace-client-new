@@ -141,7 +141,7 @@ function Workspace({ organizationId }: { organizationId: string }) {
       />
     );
   return (
-    <div className="space-y-5" style={{ display: "grid", gap: 20 }}>
+    <div className="space-y-5">
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div className="space-y-2">
           <button
@@ -169,7 +169,7 @@ function Workspace({ organizationId }: { organizationId: string }) {
           {canManage && (
             <button className={primary} onClick={() => setPicker(true)}>
               <Plus className="size-4" />
-              New Report
+              New Safety Report
             </button>
           )}
         </div>

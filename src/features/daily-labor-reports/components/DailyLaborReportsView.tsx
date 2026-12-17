@@ -173,7 +173,7 @@ function Workspace({ organizationId }: { organizationId: string }) {
           {canManage && (
             <button className={primary} onClick={() => setPicker(true)}>
               <Plus className="size-4" />
-              New Report
+              New Labor Report
             </button>
           )}
         </div>
