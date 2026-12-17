@@ -2,7 +2,7 @@
 import { useState, useEffect, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
 import { CustomerPortalWorkspace } from "@/features/customer-portal/components/CustomerPortalWorkspace";
-import { EmployeePortalShell } from "@/features/employee-portal/components/EmployeePortalShell";
+import { EmployeePortalShell } from "@/components/app-shell/EmployeePortalShell";
 import { AppSidebar } from "./AppSidebar";
 import { AppTopbar } from "./AppTopbar";
 import { useAppDispatch } from "@/store/hooks";
@@ -30,8 +30,12 @@ export function AppShell({
         }),
       );
   }, [dispatch, session]);
-  if (pathname === "/portal") return <CustomerPortalWorkspace session={session}/>;
-  if (pathname === "/employee" || pathname.startsWith("/employee/")) return <EmployeePortalShell session={session}>{children}</EmployeePortalShell>;
+  if (pathname === "/portal")
+    return <CustomerPortalWorkspace session={session} />;
+  if (pathname === "/employee" || pathname.startsWith("/employee/"))
+    return (
+      <EmployeePortalShell session={session}>{children}</EmployeePortalShell>
+    );
   return (
     <div className="flex h-dvh overflow-hidden bg-background">
       <div className="hidden shrink-0 lg:block">

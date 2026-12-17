@@ -1,4 +1,4 @@
-import { EmployeeModulePending } from "@/features/employee-portal/components/EmployeeModulePending";
+import { EmployeeModulePending } from "@/components/ui/EmployeeModulePending";
 export default function Page() {
   return <EmployeeModulePending title="Tools" />;
 }

@@ -1,2 +1,4 @@
-import { EmployeeMyWork } from "@/features/employee-portal/components/EmployeeMyWork";
-export default function Page() { return <EmployeeMyWork />; }
+import { EmployeeMyWork } from "@/features/my-work/components/EmployeeMyWork";
+export default function Page() {
+  return <EmployeeMyWork />;
+}

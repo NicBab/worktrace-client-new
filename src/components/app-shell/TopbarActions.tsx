@@ -1,44 +1,20 @@
 "use client";
 import { usePathname } from "next/navigation";
-import { RevisionNotifications } from "@/features/employee-portal/components/EmployeeRevisions";
-import { useEmployeeRevisions } from "@/features/employee-portal/revisions/revisions";
-import { useRef, useState, useSyncExternalStore } from "react";
+import { RevisionNotifications } from "@/features/notifications/components/RevisionNotifications";
+import { useEmployeeRevisions } from "@/features/notifications/hooks/useEmployeeRevisions";
+import { useRef, useState } from "react";
 import { Sun, Moon, Bell, CheckCheck, X, Inbox } from "lucide-react";
 
-function subscribeToTheme(onChange: () => void): () => void {
-  const observer = new MutationObserver(onChange);
+import { useTheme } from "@/hooks/useTheme";
 
-  observer.observe(document.documentElement, {
-    attributes: true,
-    attributeFilter: ["class"],
-  });
-
-  return () => observer.disconnect();
-}
-
-function getThemeSnapshot(): boolean {
-  return document.documentElement.classList.contains("theme-light");
-}
-
-function getServerThemeSnapshot(): boolean {
-  return false;
-}
 export function TopbarActions() {
   const pathname = usePathname();
   const employee =
     pathname === "/employee" || pathname.startsWith("/employee/");
   const revisions = useEmployeeRevisions();
-  const light = useSyncExternalStore(
-    subscribeToTheme,
-    getThemeSnapshot,
-    getServerThemeSnapshot,
-  );
+  const light = useTheme();
   const [category, setCategory] = useState("All");
   const drawer = useRef<HTMLDialogElement>(null);
-
-  // useEffect(() => {
-  //   setLight(document.documentElement.classList.contains("theme-light"));
-  // }, []);
 
   return (
     <>

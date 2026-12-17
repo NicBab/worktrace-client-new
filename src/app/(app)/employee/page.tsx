@@ -1,4 +1,4 @@
-import { EmployeeHome } from "@/features/employee-portal/components/EmployeeHome";
+import { EmployeeHome } from "@/features/dashboard/components/EmployeeHome";
 export default function Page() {
   return <EmployeeHome />;
 }

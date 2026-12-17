@@ -13,7 +13,7 @@ import {
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { TopbarActions } from "@/components/ui/TopbarActions";
+import { TopbarActions } from "@/components/app-shell/TopbarActions";
 import { LocationSelector } from "@/features/locations/LocationControls";
 import { useState, useEffect, useRef } from "react";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
@@ -87,7 +87,10 @@ export function AppTopbar({
         <Menu className="size-4" />
       </button>
       <div className="flex min-w-0 flex-1 items-center gap-1 md:flex-none md:gap-2">
-        <div ref={organizationRef} className="relative min-w-0 md:border-r md:border-border md:pr-3">
+        <div
+          ref={organizationRef}
+          className="relative min-w-0 md:border-r md:border-border md:pr-3"
+        >
           <button
             type="button"
             aria-expanded={menu === "organization"}
