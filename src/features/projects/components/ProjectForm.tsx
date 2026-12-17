@@ -20,12 +20,12 @@ export function ProjectForm({
   onSave: (p: Project) => void;
 }) {
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center overflow-hidden bg-black/80 p-3 sm:p-4">
+    <div className="fixed inset-0 z-50 flex items-center justify-center overflow-hidden bg-black/60 p-4">
       <form
         role="dialog"
         aria-modal="true"
         aria-label={project ? "Edit Project" : "New Project"}
-        className="min-w-0 w-full max-w-[640px] max-h-[calc(100dvh-24px)] sm:max-h-[90dvh] overflow-y-auto overscroll-contain rounded-xl border border-border bg-background p-4 sm:p-6"
+        className="box-border w-full min-w-0 max-w-[640px] max-h-[calc(100dvh-2rem)] shrink-0 overflow-x-hidden overflow-y-auto rounded-xl border border-border bg-background p-4 sm:p-6"
         onSubmit={(e) => {
           e.preventDefault();
           const f = new FormData(e.currentTarget);
