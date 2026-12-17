@@ -76,8 +76,8 @@ export function ProjectForm({
               : "Create a new project to group related work orders, schedules, and costs."}
           </p>
         </header>
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <label className="space-y-1.5 text-sm">
+        <div className="grid min-w-0 grid-cols-1 gap-x-4 gap-y-5 sm:grid-cols-2">
+          <label className="min-w-0 space-y-1.5 text-sm">
             Project Name *
             <input
               required
