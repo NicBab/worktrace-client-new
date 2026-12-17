@@ -87,7 +87,7 @@ export function ProjectForm({
               className={field}
             />
           </label>
-          <label className="space-y-1.5 text-sm">
+          <label className="min-w-0 space-y-1.5 text-sm">
             Customer *
             <select
               required
@@ -119,7 +119,7 @@ export function ProjectForm({
               rows={3}
             />
           </label>
-          <label className="space-y-1.5 text-sm">
+          <label className="min-w-0 space-y-1.5 text-sm">
             Status
             <select
               name="status"
@@ -133,7 +133,7 @@ export function ProjectForm({
               ))}
             </select>
           </label>
-          <label className="space-y-1.5 text-sm">
+          <label className="min-w-0 space-y-1.5 text-sm">
             Default Priority
             <select
               name="defaultPriority"
@@ -166,7 +166,7 @@ export function ProjectForm({
               },
             ] as const
           ).map((f) => (
-            <label key={f.key} className="space-y-1.5 text-sm">
+            <label key={f.key} className="min-w-0 space-y-1.5 text-sm">
               {f.label}
               <input
                 name={f.key}
