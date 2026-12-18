@@ -22,3 +22,21 @@ export interface ToolReturnRecord {
   returnCondition: string;
   actualReturnAt: string;
 }
+
+export type ToolCheckoutStatus = "checked_out" | "returned" | "lost" | "damaged";
+
+export type ToolReturnCondition = "good" | "fair" | "damaged" | "lost";
+
+export interface ToolCheckoutRecord extends OpenToolCheckout {
+  assetId?: string;
+  checkedOutByMembershipId?: string;
+  checkedOutByName?: string;
+  actualReturnAt?: string;
+  returnCondition?: ToolReturnCondition;
+  returnedToMembershipId?: string;
+  returnedToName?: string;
+  status: ToolCheckoutStatus;
+  notes?: string;
+  createdDate?: string;
+  isSample?: boolean;
+}
