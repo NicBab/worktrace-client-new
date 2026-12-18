@@ -1,19 +1,26 @@
 "use client";
 
+import { useState } from "react";
 import { Package, Plus } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { PageHeader } from "@/components/ui/PageHeader";
-import type { InventoryItem } from "../inventory.types";
+import type { InventoryFormOptions, InventoryItem } from "../inventory.types";
 import { InventoryMetrics } from "./InventoryMetrics";
 import { InventoryItemTable } from "./InventoryItemTable";
+import { InventoryItemFormDialog } from "./InventoryItemFormDialog";
 
 export function InventoryView({
   items,
+  formOptions,
   preview = false,
 }: {
   items?: readonly InventoryItem[];
+  formOptions?: InventoryFormOptions;
   preview?: boolean;
 }) {
+  const [newItemNumber, setNewItemNumber] = useState<string | null>(null);
+  const canPreviewForms = preview && Boolean(formOptions);
+
   return (
     <section className="space-y-6">
       <PageHeader
@@ -24,8 +31,18 @@ export function InventoryView({
         actions={
           <Button
             className="gap-2 text-sm"
-            disabled
-            title="New item form is not connected yet"
+            disabled={!canPreviewForms}
+            title={
+              canPreviewForms ? undefined : "Inventory API is not connected yet"
+            }
+            onClick={() => {
+              if (canPreviewForms) {
+                // Preview identifier only; real numbering remains server-owned.
+                setNewItemNumber(
+                  `ITEM-${Date.now().toString(36).toUpperCase().slice(-6)}`,
+                );
+              }
+            }}
           >
             <Plus className="size-4" />
             New Item
@@ -39,6 +56,13 @@ export function InventoryView({
       )}
       <InventoryMetrics items={items} />
       <InventoryItemTable items={items} />
+      {canPreviewForms && formOptions && newItemNumber !== null && (
+        <InventoryItemFormDialog
+          itemNumber={newItemNumber}
+          options={formOptions}
+          onClose={() => setNewItemNumber(null)}
+        />
+      )}
     </section>
   );
 }

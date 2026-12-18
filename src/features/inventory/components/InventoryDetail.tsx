@@ -20,7 +20,11 @@ import { PageHeader } from "@/components/ui/PageHeader";
 import { RecordEmpty, recordOutline } from "@/components/ui/RecordPanel";
 import { SectionTabs } from "@/components/ui/SectionTabs";
 import { downloadCsv } from "@/lib/download-csv";
-import type { InventoryItemDetail } from "../inventory.types";
+import type {
+  InventoryFormOptions,
+  InventoryItemDetail,
+  InventoryTransactionMode,
+} from "../inventory.types";
 import { InventoryItemMetrics } from "./InventoryMetrics";
 import {
   getItemInformation,
@@ -29,6 +33,8 @@ import {
 import { InventoryHistory } from "./InventoryHistory";
 import { InventoryLots, InventorySerials } from "./InventoryTracking";
 import { getStockStatus } from "./InventoryStatusBadge";
+import { InventoryItemFormDialog } from "./InventoryItemFormDialog";
+import { InventoryTransactionDialog } from "./InventoryTransactionDialog";
 
 const detailTabs = [
   { key: "details", label: "Details", icon: FileText },
@@ -40,21 +46,30 @@ const detailTabs = [
 type DetailTab = (typeof detailTabs)[number]["key"];
 
 const transactionActions = [
-  { label: "Receive", icon: Plus },
-  { label: "Issue", icon: Minus },
-  { label: "Transfer", icon: ArrowRightLeft },
-  { label: "Adjust / Count", icon: ClipboardCheck },
-];
+  { mode: "receive", label: "Receive", icon: Plus },
+  { mode: "issue", label: "Issue", icon: Minus },
+  { mode: "transfer", label: "Transfer", icon: ArrowRightLeft },
+  { mode: "adjustment", label: "Adjust / Count", icon: ClipboardCheck },
+] as const;
 
 export function InventoryDetail({
   detail,
+  formOptions,
   preview = false,
 }: {
   detail?: InventoryItemDetail;
+  formOptions?: InventoryFormOptions;
   preview?: boolean;
 }) {
   const router = useRouter();
   const [tab, setTab] = useState<DetailTab>("details");
+  const [dialog, setDialog] = useState<"edit" | InventoryTransactionMode | null>(
+    null,
+  );
+  const canPreviewForms = preview && Boolean(formOptions);
+  const actionTitle = canPreviewForms
+    ? undefined
+    : "Inventory API is not connected yet";
 
   if (!detail) {
     return (
@@ -119,8 +134,9 @@ export function InventoryDetail({
             <button
               type="button"
               className={recordOutline}
-              disabled
-              title="Edit item form is not connected yet"
+              disabled={!canPreviewForms}
+              title={actionTitle}
+              onClick={() => setDialog("edit")}
             >
               <Pencil className="size-4" />
               Edit
@@ -136,13 +152,14 @@ export function InventoryDetail({
       <InventoryItemMetrics item={item} />
       {item.trackQuantity && (
         <div className="flex flex-wrap gap-2">
-          {transactionActions.map(({ label, icon: Icon }, index) =>
-            index === 0 ? (
+          {transactionActions.map(({ mode, label, icon: Icon }) =>
+            mode === "receive" ? (
               <Button
                 key={label}
                 className="gap-2 text-sm"
-                disabled
-                title="Inventory transaction forms are not connected yet"
+                disabled={!canPreviewForms}
+                title={actionTitle}
+                onClick={() => setDialog(mode)}
               >
                 <Icon className="size-4" />
                 {label}
@@ -152,8 +169,9 @@ export function InventoryDetail({
                 type="button"
                 key={label}
                 className={recordOutline}
-                disabled
-                title="Inventory transaction forms are not connected yet"
+                disabled={!canPreviewForms}
+                title={actionTitle}
+                onClick={() => setDialog(mode)}
               >
                 <Icon className="size-4" />
                 {label}
@@ -176,6 +194,23 @@ export function InventoryDetail({
         {activeTab === "lots" && <InventoryLots lots={lots} />}
         {activeTab === "serials" && <InventorySerials serials={serials} />}
       </div>
+      {canPreviewForms && formOptions && dialog === "edit" && (
+        <InventoryItemFormDialog
+          item={item}
+          itemNumber={item.itemNumber}
+          options={formOptions}
+          onClose={() => setDialog(null)}
+        />
+      )}
+      {canPreviewForms && formOptions && dialog && dialog !== "edit" && (
+        <InventoryTransactionDialog
+          key={dialog}
+          mode={dialog}
+          item={item}
+          warehouses={formOptions.warehouses}
+          onClose={() => setDialog(null)}
+        />
+      )}
     </section>
   );
 }

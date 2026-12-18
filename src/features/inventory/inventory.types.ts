@@ -78,3 +78,20 @@ export type InventoryItemDetail = {
   serials: readonly InventorySerial[];
   lots: readonly InventoryLot[];
 };
+
+export type InventoryTransactionMode =
+  | "receive"
+  | "issue"
+  | "transfer"
+  | "adjustment";
+
+export type InventoryWarehouseOption = {
+  id: string;
+  name: string;
+};
+
+export type InventoryFormOptions = {
+  categories: readonly string[];
+  vendors: readonly string[];
+  warehouses: readonly InventoryWarehouseOption[];
+};

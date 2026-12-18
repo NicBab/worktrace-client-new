@@ -2,6 +2,7 @@ import type {
   AbcClassification,
   InventoryItem,
   InventoryItemDetail,
+  InventoryFormOptions,
 } from "@/features/inventory/inventory.types";
 
 type PreviewRow = [
@@ -139,3 +140,26 @@ export function getInventoryPreviewDetail(
   const item = inventoryPreviewItems.find((record) => record.id === itemId);
   return item ? { item, transactions: [], serials: [], lots: [] } : undefined;
 }
+
+
+export const inventoryPreviewFormOptions: InventoryFormOptions = {
+  categories: [
+    "Electrical",
+    "Mechanical",
+    "Hydraulic",
+    "Pneumatic",
+    "Instrumentation",
+    "Safety",
+    "Office",
+    "IT",
+    "Shop Supplies",
+    "Vehicle Parts",
+    "Consumables",
+    "HVAC",
+  ],
+  vendors: ["Motion Industries", "Sample Supply Co."],
+  warehouses: [
+    { id: "preview-shop-stock", name: "Shop Stock" },
+    { id: "preview-field-stock", name: "Field Stock" },
+  ],
+};
