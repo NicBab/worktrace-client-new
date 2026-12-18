@@ -5,35 +5,15 @@ export const compactField =
 export function SectionCard({
   children,
   title,
-  description,
-  actions,
-  className = "",
 }: {
   children: ReactNode;
   title?: string;
-  description?: string;
-  actions?: ReactNode;
-  className?: string;
 }) {
   return (
-    <section className={`wt-surface flex flex-col ${className}`}>
+    <section className="wt-surface flex flex-col">
       {title && (
         <header className="border-b border-border px-4 py-3 text-sm font-medium">
-          {description || actions ? (
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div className="min-w-0">
-                <h2>{title}</h2>
-                {description && (
-                  <p className="mt-1 text-xs font-normal text-muted-foreground">
-                    {description}
-                  </p>
-                )}
-              </div>
-              {actions}
-            </div>
-          ) : (
-            title
-          )}
+          {title}
         </header>
       )}
       {children}
@@ -80,10 +60,12 @@ export function DataTable<T extends { id: string }>({
   columns,
   data,
   empty,
+  onRowClick,
 }: {
   columns: TableColumn<T>[];
   data: T[];
   empty: ReactNode;
+  onRowClick?: (row: T) => void;
 }) {
   return (
     <div className="w-full overflow-x-auto">
@@ -105,7 +87,34 @@ export function DataTable<T extends { id: string }>({
             data.map((row) => (
               <tr
                 key={row.id}
-                className="border-b border-border/50 last:border-b-0"
+                tabIndex={onRowClick ? 0 : undefined}
+                onClick={
+                  onRowClick
+                    ? (event) => {
+                        if (
+                          event.target instanceof Element &&
+                          event.target.closest("a, button, input, select, textarea")
+                        ) {
+                          return;
+                        }
+                        onRowClick(row);
+                      }
+                    : undefined
+                }
+                onKeyDown={
+                  onRowClick
+                    ? (event) => {
+                        if (
+                          event.target === event.currentTarget &&
+                          (event.key === "Enter" || event.key === " ")
+                        ) {
+                          event.preventDefault();
+                          onRowClick(row);
+                        }
+                      }
+                    : undefined
+                }
+                className={`border-b border-border/50 last:border-b-0${onRowClick ? " cursor-pointer hover:bg-muted/30 wt-focus-ring" : ""}`}
               >
                 {columns.map((c) => (
                   <td
