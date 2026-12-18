@@ -1,4 +1,5 @@
-import { EmployeeModulePending } from "@/components/ui/EmployeeModulePending";
+import { EmployeePay } from "@/features/payroll/components/EmployeePay";
+
 export default function Page() {
-  return <EmployeeModulePending title="Time & Pay" />;
+  return <EmployeePay />;
 }
