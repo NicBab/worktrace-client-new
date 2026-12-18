@@ -13,7 +13,7 @@ export function PageHeader({
   title: string;
   description: string;
   breadcrumbs: string[];
-  icon: ReactNode;
+  icon?: ReactNode;
   actions?: ReactNode;
   onBack?: () => void;
 }) {
@@ -44,9 +44,11 @@ export function PageHeader({
           ))}
         </nav>
         <div className="flex items-center gap-2.5">
-          <div className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary ring-1 ring-primary/15">
-            {icon}
-          </div>
+          {icon && (
+            <div className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary ring-1 ring-primary/15">
+              {icon}
+            </div>
+          )}
           <h1 className="text-xl font-semibold tracking-tight">{title}</h1>
         </div>
         <p className="text-sm text-muted-foreground">{description}</p>
