@@ -6,6 +6,7 @@ import { useRef, useState } from "react";
 import { Sun, Moon, Bell, CheckCheck, X, Inbox } from "lucide-react";
 
 import { useTheme } from "@/hooks/useTheme";
+import { setAppearance } from "@/lib/appearance";
 
 export function TopbarActions() {
   const pathname = usePathname();
@@ -22,7 +23,7 @@ export function TopbarActions() {
         type="button"
         aria-label="Toggle theme"
         onClick={() => {
-          document.documentElement.classList.toggle("theme-light", !light);
+          setAppearance({ theme: light ? "dark" : "light" });
         }}
         className="ml-auto grid size-10 shrink-0 place-items-center rounded-md hover:bg-accent"
       >

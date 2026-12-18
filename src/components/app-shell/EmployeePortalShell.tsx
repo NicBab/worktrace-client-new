@@ -3,6 +3,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   HardHat,
+  UserRound,
   Home,
   ClipboardList,
   FileText,
@@ -16,6 +17,7 @@ import {
 } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import type { AuthenticationResult } from "@/features/auth/auth.types";
+import { useEmployeeWorkspace } from "@/features/auth/hooks/useEmployeeWorkspace";
 const navigation = [
   { label: "Home", href: "/employee", icon: Home },
   { label: "My Work", href: "/employee/work", icon: ClipboardList },
@@ -24,6 +26,7 @@ const navigation = [
   { label: "Expenses", href: "/employee/expenses", icon: Wallet },
   { label: "Tools", href: "/employee/tools", icon: Wrench },
   { label: "Time & Pay", href: "/employee/pay", icon: Clock },
+  { label: "Profile", href: "/employee/profile", icon: UserRound },
 ];
 export function EmployeePortalShell({
   session,
@@ -42,10 +45,8 @@ export function EmployeePortalShell({
     window.addEventListener("keydown", close);
     return () => window.removeEventListener("keydown", close);
   }, [menuOpen]);
-  const member = session.memberships.find((m) =>
-    ["OWNER", "ADMIN", "MANAGER", "ACCOUNTING"].includes(m.role),
-  );
-  if (!member || !["OWNER", "ADMIN", "MANAGER"].includes(member.role))
+  const { member } = useEmployeeWorkspace(session);
+  if (!member)
     return (
       <main className="p-8">
         Employee portal access required.{" "}

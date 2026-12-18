@@ -1,21 +1,95 @@
 "use client";
-import { useEffect,useState,type FormEvent } from "react";
-import { securityRequest,type SecurityOverview } from "./security.api";
-import { Eye, EyeOff } from "lucide-react";
-function PasswordField({label,value,onChange,autoComplete}:{label:string;value:string;onChange:(value:string)=>void;autoComplete:string}) {
- const [visible,setVisible]=useState(false);
- return <label className="block">{label}<span className="relative block"><input className="block w-full rounded border bg-transparent p-2 pr-12" type={visible?"text":"password"} autoComplete={autoComplete} required value={value} onChange={e=>onChange(e.target.value)}/><button type="button" className="absolute inset-y-0 right-0 flex items-center px-3" aria-label={`${visible?"Hide":"Show"} ${label.toLowerCase()}`} aria-pressed={visible} onClick={()=>setVisible(v=>!v)}>{visible?<EyeOff size={18}/>:<Eye size={18}/>}</button></span></label>;
-}
-export function SecurityPanel(){
- const [data,setData]=useState<SecurityOverview>(),[error,setError]=useState(""),[busy,setBusy]=useState(false),[action,setAction]=useState<{path:string;label:string;id?:string}>(),[code,setCode]=useState(""),[password,setPassword]=useState(""),[confirmPassword,setConfirmPassword]=useState(""),[currentPassword,setCurrentPassword]=useState(""),[codes,setCodes]=useState<string[]>();
- async function load(){try{setData(await securityRequest<SecurityOverview>());}catch{setError("Unable to load account security. Sign in again if your session expired.");}}
- useEffect(()=>{void load();},[]);
- function choose(path:string,label:string,id?:string){setAction({path,label,...(id?{id}:{})});setCode("");setPassword("");setConfirmPassword("");setCurrentPassword("");setError("");setCodes(undefined);}
- async function submit(e:FormEvent<HTMLFormElement>){e.preventDefault();if(!action||busy)return;setBusy(true);setError("");try{const result=await securityRequest<{signInRequired?:boolean;recoveryCodes?:string[]}>(action.path,{code,...(action.id?{id:action.id}:{}),...(action.path==="/password"?{password,confirmPassword,...(data?.hasPassword?{currentPassword}:{})}:{})});setAction(undefined);setCode("");setPassword("");setConfirmPassword("");setCurrentPassword("");if(result.signInRequired){window.location.replace("/login");return;}setCodes(result.recoveryCodes);await load();}catch{setError("Unable to complete action. Check your credentials and use a fresh authenticator code.");}finally{setBusy(false);}}
- const button="rounded border px-3 py-2 text-sm";
- return <div className="space-y-4">{error&&<p role="alert">{error}</p>}{!data&&!error&&<p>Loading account security…</p>}{data&&<><section className="space-y-2 rounded-xl border p-4"><h2 className="font-semibold">Sign-in methods</h2><p>{data.email}</p><p>Password: {data.hasPassword?"Configured":"Not configured"} · {data.providers.join(", ")||"No connected providers"}</p><button className={button} disabled={busy} onClick={()=>choose("/password",data.hasPassword?"Change password":"Set password")}>{data.hasPassword?"Change password":"Set password"}</button></section>
- <section className="space-y-2 rounded-xl border p-4"><h2 className="font-semibold">Two-factor authentication</h2><p>{data.authenticatorEnabled?"Enabled":"Not enabled"} · {data.recoveryCodesRemaining} backup codes remaining</p><button className={button} disabled={busy} onClick={()=>choose("/recovery-codes","Generate replacement recovery codes")}>Regenerate recovery codes</button><p className="text-sm">To replace your authenticator, sign out everywhere, sign in again and select “Can't access your authenticator? / Replace authenticator”.</p></section>
- <section className="space-y-2 rounded-xl border p-4"><h2 className="font-semibold">Trusted devices</h2>{data.devices.length===0&&<p>No trusted devices.</p>}{data.devices.map(d=><div key={d.id} className="flex flex-wrap items-center justify-between gap-2 border-t py-2"><span>{d.scope} · Expires {new Date(d.expiresAt).toLocaleDateString()}</span><button className={button} disabled={busy} onClick={()=>choose("/devices/revoke","Revoke trusted device",d.id)}>Revoke</button></div>)}</section>
- <section className="space-y-2 rounded-xl border p-4"><h2 className="font-semibold">Active sessions</h2>{data.sessions.map(s=><div key={s.id} className="flex flex-wrap items-center justify-between gap-2 border-t py-2"><span>{s.deviceName||s.scope}{s.id===data.currentSessionId?" (current)":""}</span><button className={button} disabled={busy} onClick={()=>choose("/sessions/revoke","Revoke session",s.id)}>Revoke</button></div>)}<button className={button} disabled={busy} onClick={()=>choose("/sessions/revoke-all","Sign out everywhere")}>Sign out everywhere</button></section></>}
- {action&&<form onSubmit={submit} className="space-y-3 rounded-xl border p-4"><h2 className="font-semibold">{action.label}</h2>{action.path==="/password"&&<>{data?.hasPassword&&<PasswordField label="Current password" value={currentPassword} onChange={setCurrentPassword} autoComplete="current-password"/>}<PasswordField label="New password" value={password} onChange={setPassword} autoComplete="new-password"/><PasswordField label="Confirm password" value={confirmPassword} onChange={setConfirmPassword} autoComplete="new-password"/></>}<label className="block">Fresh authenticator code<input className="block w-full rounded border bg-transparent p-2" required pattern="[0-9]{6}" maxLength={6} autoComplete="one-time-code" value={code} onChange={e=>setCode(e.target.value)}/></label><p className="text-sm opacity-80">Each authenticator code can only be used once. If you recently signed in or completed another security action, wait for a fresh code before continuing.</p><button className={button} disabled={busy}>{busy?"Working…":"Confirm"}</button> <button type="button" className={button} disabled={busy} onClick={()=>{setAction(undefined);setCode("");setPassword("");setConfirmPassword("");setCurrentPassword("");}}>Cancel</button></form>}{codes&&<section className="rounded border p-4"><h2>New recovery codes</h2><pre className="whitespace-pre-wrap">{codes.join("\n")}</pre><button className={button} onClick={()=>setCodes(undefined)}>Dismiss</button></section>}</div>;
+import { Button } from "@/components/ui/Button";
+import { FormDialog } from "@/components/ui/FormDialog";
+import { outline } from "@/components/ui/ReportEditorUI";
+import { useAccountSecurity } from "@/features/account-security/hooks/useAccountSecurity";
+import { SecurityMethods } from "@/features/account-security/components/SecurityMethods";
+import { SecurityAuthenticator } from "@/features/account-security/components/SecurityAuthenticator";
+import { SecurityDevices } from "@/features/account-security/components/SecurityDevices";
+import { SecurityActionDialog } from "@/features/account-security/components/SecurityActionDialog";
+
+export function SecurityPanel() {
+  const security = useAccountSecurity();
+  const { data, error, notice, busy, action, actionError, codes } = security;
+  return (
+    <div className="space-y-4">
+      {error && (
+        <div
+          role="alert"
+          className="wt-surface flex flex-wrap items-center gap-3 p-3 text-sm text-destructive"
+        >
+          <span className="flex-1">{error}</span>
+          {!data && (
+            <button
+              type="button"
+              className={outline + " text-xs"}
+              onClick={() => void security.reload()}
+            >
+              Retry
+            </button>
+          )}
+        </div>
+      )}
+      {notice && (
+        <p
+          role="status"
+          className="wt-surface p-3 text-xs text-muted-foreground"
+        >
+          {notice}
+        </p>
+      )}
+      {!data && !error && (
+        <p role="status" className="text-sm text-muted-foreground">
+          Loading account security…
+        </p>
+      )}
+      {data && (
+        <>
+          <SecurityMethods
+            data={data}
+            busy={busy}
+            resetting={security.resetting}
+            signingOut={security.signingOut}
+            onChoose={security.choose}
+            onReset={() => void security.sendResetLink()}
+            onSignOut={() => void security.signOut()}
+          />
+          <SecurityAuthenticator
+            data={data}
+            busy={busy}
+            onChoose={security.choose}
+          />
+          <SecurityDevices data={data} busy={busy} onChoose={security.choose} />
+        </>
+      )}
+      {action && (
+        <SecurityActionDialog
+          key={action.path + ":" + (action.id ?? "")}
+          action={action}
+          hasPassword={!!data?.hasPassword}
+          busy={busy}
+          error={actionError}
+          onClose={security.cancel}
+          onConfirm={(values) => void security.confirm(values)}
+        />
+      )}
+      {codes && (
+        <FormDialog
+          title="New recovery codes"
+          description="Store these codes securely. They are shown here only."
+          className="max-w-md"
+          onClose={security.dismissCodes}
+        >
+          <pre className="mt-4 whitespace-pre-wrap break-all rounded-lg border border-border bg-card p-3 font-mono text-sm">
+            {codes.join("\n")}
+          </pre>
+          <div className="mt-4 flex justify-end">
+            <Button className="text-xs" onClick={security.dismissCodes}>
+              Dismiss
+            </Button>
+          </div>
+        </FormDialog>
+      )}
+    </div>
+  );
 }
