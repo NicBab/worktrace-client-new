@@ -1,0 +1,20 @@
+export type Vendor = {
+  id: string;
+  vendorCode?: string;
+  name: string;
+  primaryContactName?: string;
+  salesRepName?: string;
+  phone?: string;
+  email?: string;
+  website?: string;
+  address?: string;
+  city?: string;
+  state?: string;
+  zip?: string;
+  leadTimeDays?: number;
+  paymentTerms?: string;
+  preferredCategories?: string;
+  rating?: number;
+  isActive: boolean;
+  notes?: string;
+};
