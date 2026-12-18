@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Search, X, UsersRound } from "lucide-react";
+import { Search, X, UsersRound, type LucideIcon } from "lucide-react";
 export const compactField =
   "h-9 rounded-md border border-input bg-background px-3 text-sm wt-focus-ring";
 export function SectionCard({
@@ -110,14 +110,16 @@ export function DataTable<T extends { id: string }>({
 export function EmptyState({
   title,
   description,
+  icon: Icon = UsersRound,
 }: {
   title: string;
   description: string;
+  icon?: LucideIcon;
 }) {
   return (
     <div className="flex flex-col items-center px-6 py-12 text-center">
       <div className="mb-4 grid h-12 w-12 place-items-center rounded-xl bg-muted/40 text-muted-foreground ring-1 ring-border">
-        <UsersRound className="h-5 w-5" />
+        <Icon className="h-5 w-5" aria-hidden="true" />
       </div>
       <h3 className="text-sm font-medium">{title}</h3>
       <p className="mt-1 text-xs text-muted-foreground">{description}</p>
