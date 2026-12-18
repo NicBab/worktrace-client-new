@@ -103,6 +103,7 @@ const implementedPaths = new Set<string>([
   "/inventory",
   "/warehouses",
   "/vendors",
+  "/purchase-orders",
   "/portal",
   "/employee",
 ]);
