@@ -100,9 +100,9 @@ function Workspace({
   const button =
     "cursor-pointer rounded-md border border-border px-3 py-2 text-xs disabled:cursor-not-allowed disabled:opacity-50";
   return (
-    <div className="min-h-dvh bg-background">
+    <div className="min-h-dvh bg-background lg:flex lg:flex-col">
       <header className="sticky top-0 z-30 border-b border-border bg-background">
-        <div className="flex min-h-14 w-full items-center gap-2 px-4 py-2 lg:gap-3 lg:px-6">
+        <div className="flex min-h-14 w-full items-center gap-2 px-4 py-2 lg:gap-3 lg:py-0 lg:pl-0 lg:pr-4">
           <button
             type="button"
             onClick={() => setMenuOpen((v) => !v)}
@@ -113,11 +113,13 @@ function Workspace({
           >
             {menuOpen ? <X className="size-4" /> : <Menu className="size-4" />}
           </button>
-          <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-primary text-primary-foreground">
-            <Globe className="size-4" />
-          </span>
-          <span className="shrink-0 text-sm font-semibold">WorkTrace</span>
-          <span className="text-muted-foreground">|</span>
+          <div className="flex shrink-0 items-center gap-2 lg:h-14 lg:w-60 lg:gap-3 lg:border-r lg:border-sidebar-border lg:bg-sidebar lg:px-3">
+            <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-primary text-primary-foreground">
+              <Globe className="size-4" />
+            </span>
+            <span className="shrink-0 text-sm font-semibold">WorkTrace</span>
+          </div>
+          <span className="text-muted-foreground lg:hidden">|</span>
           <span className="min-w-0 truncate text-sm font-medium">
             Customer Portal · Management{selected ? ` · ${selected.name}` : ""}
           </span>
@@ -177,9 +179,9 @@ function Workspace({
           />
         </div>
       )}
-      <div className="grid w-full grid-cols-1 gap-5 px-4 py-5 lg:grid-cols-[240px_minmax(0,1fr)] lg:px-6">
-        <aside className="hidden self-start lg:block">
-          <nav aria-label="Customer portal" className="flex flex-col gap-1">
+      <div className="grid w-full grid-cols-1 gap-5 px-4 py-5 lg:flex-1 lg:grid-cols-[240px_minmax(0,1fr)] lg:gap-0 lg:p-0">
+        <aside className="hidden lg:block lg:border-r lg:border-sidebar-border lg:bg-sidebar">
+          <nav aria-label="Customer portal" className="flex flex-col gap-1 lg:sticky lg:top-14 lg:max-h-[calc(100dvh-3.5rem)] lg:overflow-y-auto lg:px-2 lg:py-3">
             {portalNavigation.map(({ label, slug, icon: Icon }) => (
               <button
                 key={slug}
@@ -196,7 +198,7 @@ function Workspace({
             ))}
           </nav>
         </aside>
-        <main className="min-w-0">
+        <main className="min-w-0 lg:px-8 lg:py-6">
           <div className="mb-6 space-y-3">
             <div className="flex flex-wrap items-center gap-2">
               <h1 className="text-xl font-semibold">

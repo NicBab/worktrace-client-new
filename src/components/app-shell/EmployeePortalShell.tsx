@@ -56,9 +56,9 @@ export function EmployeePortalShell({
       </main>
     );
   return (
-    <div className="min-h-dvh bg-background">
-      <header className="sticky top-0 z-30 border-b border-border bg-sidebar/95 backdrop-blur">
-        <div className="flex h-14 w-full items-center gap-3 px-4 lg:px-6">
+    <div className="min-h-dvh bg-background lg:flex lg:flex-col">
+      <header className="sticky top-0 z-30 border-b border-border bg-sidebar/95 backdrop-blur lg:bg-background">
+        <div className="flex h-14 w-full items-center gap-3 px-4 lg:pl-0 lg:pr-4">
           <button
             type="button"
             aria-label="Toggle navigation"
@@ -68,16 +68,18 @@ export function EmployeePortalShell({
           >
             {menuOpen ? <X className="size-4" /> : <Menu className="size-4" />}
           </button>
-          <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-primary text-primary-foreground">
-            <HardHat className="size-4" />
-          </span>
-          <div className="min-w-0">
-            <p className="truncate text-sm font-semibold leading-tight">
-              WorkTrace
-            </p>
-            <p className="truncate text-xs leading-tight text-muted-foreground">
-              Employee Portal · {member.organization.name}
-            </p>
+          <div className="flex min-w-0 items-center gap-3 lg:h-14 lg:w-60 lg:shrink-0 lg:border-r lg:border-sidebar-border lg:bg-sidebar lg:px-3">
+            <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-primary text-primary-foreground">
+              <HardHat className="size-4" />
+            </span>
+            <div className="min-w-0">
+              <p className="truncate text-sm font-semibold leading-tight">
+                WorkTrace
+              </p>
+              <p className="truncate text-xs leading-tight text-muted-foreground">
+                Employee Portal · {member.organization.name}
+              </p>
+            </div>
           </div>
           <div className="ml-auto flex items-center gap-2">
             <span className="hidden text-xs text-muted-foreground sm:inline">
@@ -132,12 +134,12 @@ export function EmployeePortalShell({
           />
         </div>
       )}
-      <div className="grid w-full gap-5 px-4 py-5 lg:grid-cols-[240px_minmax(0,1fr)] lg:px-6">
+      <div className="grid w-full gap-5 px-4 py-5 lg:flex-1 lg:grid-cols-[240px_minmax(0,1fr)] lg:gap-0 lg:p-0">
         <nav
           aria-label="Employee portal"
-          className="hidden lg:sticky lg:top-[4.75rem] lg:block lg:self-start"
+          className="hidden lg:block lg:border-r lg:border-sidebar-border lg:bg-sidebar"
         >
-          <div className="flex gap-1 overflow-x-auto lg:flex-col">
+          <div className="flex gap-1 overflow-x-auto lg:sticky lg:top-14 lg:max-h-[calc(100dvh-3.5rem)] lg:flex-col lg:overflow-y-auto lg:px-2 lg:py-3">
             {navigation.map(({ label, href, icon: Icon }) => (
               <Link
                 key={href}
@@ -151,7 +153,7 @@ export function EmployeePortalShell({
             ))}
           </div>
         </nav>
-        <main className="min-w-0 wt-animate-in">{children}</main>
+        <main className="min-w-0 wt-animate-in lg:px-8 lg:py-6">{children}</main>
       </div>
     </div>
   );
