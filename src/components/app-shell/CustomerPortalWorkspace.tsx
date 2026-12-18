@@ -13,11 +13,20 @@ import {
 import { useCustomersQuery } from "@/store/api/customersApi";
 import { usePortalProfileQuery } from "@/store/api/customerPortalApi";
 import type { AuthenticationResult } from "@/features/auth/auth.types";
-import { portalNavigation, type PortalSection } from "../portal.config";
+import {
+  portalNavigation,
+  type PortalSection,
+} from "@/features/customer-portal/portal.config";
 import { compactField } from "@/components/ui/WorkspaceTable";
-import { PortalReports } from "./PortalReports";
-import { PortalDashboard } from "./PortalDashboard";
-import { PortalProfileView } from "./PortalProfileView";
+import { CustomerDocumentsContent } from "@/components/layout/CustomerDocumentsContent";
+import { CustomerMessages } from "@/features/messages/components/CustomerMessages";
+import { CustomerProfileContent } from "@/components/layout/CustomerProfileContent";
+import { CustomerDashboard } from "@/features/dashboard/components/CustomerDashboard";
+import { CustomerWorkOrders } from "@/features/work-orders/components/CustomerWorkOrders";
+import { CustomerProjects } from "@/features/projects/components/CustomerProjects";
+import { CustomerEstimates } from "@/features/estimates/components/CustomerEstimates";
+import { CustomerInvoices } from "@/features/invoices/components/CustomerInvoices";
+import { CustomerApprovals } from "@/features/approvals/components/CustomerApprovals";
 export function CustomerPortalWorkspace({
   session,
 }: {
@@ -87,7 +96,6 @@ function Workspace({
   const customers = list.currentData?.customers ?? [];
   const searching = search.trim() !== querySearch || list.isFetching;
   const selected = profile.currentData;
-  const active = portalNavigation.find((n) => n.slug === section);
 
   const button =
     "cursor-pointer rounded-md border border-border px-3 py-2 text-xs disabled:cursor-not-allowed disabled:opacity-50";
@@ -305,7 +313,7 @@ function Workspace({
           </div>
           {!customerId ? (
             section === "dashboard" ? (
-              <PortalDashboard profile={undefined} onNavigate={setSection} />
+              <CustomerDashboard onNavigate={setSection} />
             ) : (
               <p className="text-sm text-muted-foreground">
                 Select a customer to view their portal.
@@ -316,19 +324,54 @@ function Workspace({
           ) : !selected ? (
             <p>Loading customer…</p>
           ) : section === "dashboard" ? (
-            <PortalDashboard profile={selected} onNavigate={setSection} />
+            <CustomerDashboard name={selected.name} onNavigate={setSection} />
+          ) : section === "work-orders" ? (
+            <CustomerWorkOrders
+              key={customerId}
+              onBack={() => setSection("dashboard")}
+            />
+          ) : section === "projects" ? (
+            <CustomerProjects
+              key={customerId}
+              onBack={() => setSection("dashboard")}
+            />
+          ) : section === "estimates" ? (
+            <CustomerEstimates
+              key={customerId}
+              onBack={() => setSection("dashboard")}
+            />
+          ) : section === "invoices" ? (
+            <CustomerInvoices
+              key={customerId}
+              onBack={() => setSection("dashboard")}
+            />
+          ) : section === "approvals" ? (
+            <CustomerApprovals
+              key={customerId}
+              onBack={() => setSection("dashboard")}
+            />
           ) : section === "profile" ? (
-            <PortalProfileView profile={selected} />
-          ) : section === "reporting" ? (
-            <PortalReports key={customerId} />
-          ) : (
-            <section className="max-w-5xl space-y-4">
-              <h1 className="text-2xl font-semibold">{active?.label}</h1>
-              <div className="rounded-lg border border-border bg-card p-8 text-sm text-muted-foreground">
-                This business module is not connected yet.
-              </div>
-            </section>
-          )}
+            <CustomerProfileContent
+              key={customerId}
+              profile={selected}
+              organization={{
+                accountId: customerId,
+                accountName: selected.name,
+                accounts: [{ id: customerId, name: selected.name }],
+              }}
+              onBack={() => setSection("dashboard")}
+            />
+          ) : section === "documents" ? (
+            <CustomerDocumentsContent
+              key={customerId}
+              onBack={() => setSection("dashboard")}
+            />
+          ) : section === "messages" ? (
+            <CustomerMessages
+              key={customerId}
+              onBack={() => setSection("dashboard")}
+            />
+          ) : null}
         </main>
       </div>
     </div>

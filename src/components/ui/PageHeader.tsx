@@ -8,12 +8,14 @@ export function PageHeader({
   breadcrumbs,
   icon,
   actions,
+  onBack,
 }: {
   title: string;
   description: string;
   breadcrumbs: string[];
   icon: ReactNode;
   actions?: ReactNode;
+  onBack?: () => void;
 }) {
   const router = useRouter();
   return (
@@ -21,16 +23,16 @@ export function PageHeader({
       <div className="min-w-0 flex-1 space-y-1.5">
         <nav
           aria-label="Breadcrumb"
-          className="flex items-center gap-2 text-xs text-muted-foreground"
+          className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground"
         >
           <button
             className="inline-flex items-center gap-1 hover:text-foreground"
-            onClick={() => router.back()}
+            onClick={onBack ?? (() => router.back())}
           >
             <ArrowLeft className="h-3.5 w-3.5" />
             Back
           </button>
-          <span>/</span>
+          {breadcrumbs.length > 0 && <span>/</span>}
           {breadcrumbs.map((b, i) => (
             <span
               key={b}
@@ -49,7 +51,7 @@ export function PageHeader({
         </div>
         <p className="text-sm text-muted-foreground">{description}</p>
       </div>
-      <div className="flex shrink-0 items-center gap-2">{actions}</div>
+      <div className="flex flex-wrap items-center gap-2">{actions}</div>
     </header>
   );
 }

@@ -1,7 +1,7 @@
 "use client";
 import { useState, useEffect, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
-import { CustomerPortalWorkspace } from "@/features/customer-portal/components/CustomerPortalWorkspace";
+import { CustomerPortalWorkspace } from "@/components/app-shell/CustomerPortalWorkspace";
 import { EmployeePortalShell } from "@/components/app-shell/EmployeePortalShell";
 import { AppSidebar } from "./AppSidebar";
 import { AppTopbar } from "./AppTopbar";
