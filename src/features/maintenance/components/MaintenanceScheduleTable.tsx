@@ -1,13 +1,12 @@
 import { useState } from "react";
-import { Search } from "lucide-react";
 import { SelectField } from "@/components/ui/SelectField";
-import { compactField } from "@/components/ui/WorkspaceTable";
 import { formatDateLabel } from "@/lib/date";
 import type { MaintenanceSchedule } from "../maintenance.types";
 import {
   maintenanceInterval,
   maintenanceStatusLabels,
 } from "../maintenance.utils";
+import { MaintenanceSearch } from "./MaintenanceSearch";
 import { MaintenanceStatusBadge } from "./MaintenanceStatusBadge";
 import {
   MaintenanceTable,
@@ -94,17 +93,12 @@ export function MaintenanceScheduleTable({
               ))}
             </SelectField>
           </div>
-          <label className="relative w-full sm:w-48">
-            <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-            <input
-              aria-label="Search maintenance schedules"
-              placeholder="Search..."
-              value={search}
-              onChange={(event) => setSearch(event.target.value)}
-              disabled={!schedules}
-              className={`${compactField} w-full pl-9 disabled:opacity-60`}
-            />
-          </label>
+          <MaintenanceSearch
+            label="Search maintenance schedules"
+            value={search}
+            onChange={setSearch}
+            disabled={!schedules}
+          />
         </div>
       }
     />
