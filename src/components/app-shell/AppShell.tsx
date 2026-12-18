@@ -4,6 +4,7 @@ import { usePathname } from "next/navigation";
 import { CustomerPortalWorkspace } from "@/components/app-shell/CustomerPortalWorkspace";
 import { EmployeePortalShell } from "@/components/app-shell/EmployeePortalShell";
 import { AppSidebar } from "./AppSidebar";
+import { WorkspaceFrame } from "./WorkspaceFrame";
 import { AppTopbar } from "./AppTopbar";
 import { useAppDispatch } from "@/store/hooks";
 import { setActiveOrganization } from "@/store/slices/workspaceSlice";
@@ -37,28 +38,25 @@ export function AppShell({
       <EmployeePortalShell session={session}>{children}</EmployeePortalShell>
     );
   return (
-    <div className="flex h-dvh overflow-hidden bg-background">
-      <div className="hidden shrink-0 lg:block">
-        <AppSidebar onNavigate={() => setOpen(false)} />
-      </div>
-      {open && (
-        <div className="fixed inset-0 z-40 flex lg:hidden">
-          <AppSidebar onNavigate={() => setOpen(false)} />
-          <button
-            className="flex-1 bg-black/50"
-            aria-label="Close navigation"
-            onClick={() => setOpen(false)}
-          />
-        </div>
-      )}
-      <div className="flex min-w-0 flex-1 flex-col">
+    <WorkspaceFrame
+      sidebar={<AppSidebar onNavigate={() => setOpen(false)} />}
+      topbar={
         <AppTopbar session={session} onMenu={() => setOpen((v) => !v)} />
-        <main className="flex-1 overflow-y-auto">
-          <div className="mx-auto max-w-[1600px] px-4 py-6 md:px-6 lg:px-8">
-            {children}
+      }
+      mobileNavigation={
+        open && (
+          <div className="fixed inset-0 z-40 flex lg:hidden">
+            <AppSidebar onNavigate={() => setOpen(false)} />
+            <button
+              className="flex-1 bg-black/50"
+              aria-label="Close navigation"
+              onClick={() => setOpen(false)}
+            />
           </div>
-        </main>
-      </div>
-    </div>
+        )
+      }
+    >
+      {children}
+    </WorkspaceFrame>
   );
 }
