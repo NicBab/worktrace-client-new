@@ -13,28 +13,53 @@ import {
 import { authApi } from "@/store/api/authApi";
 import { roleLabels } from "@/features/employees/employee.utils";
 const stats = [
-  { label: "Active jobs", icon: ClipboardList },
-  { label: "Hours this week", icon: Clock },
-  { label: "Open reports", icon: FileText },
-  { label: "Pending expenses", icon: Wallet },
+  {
+    label: "Active jobs",
+    icon: ClipboardList,
+    color: "text-blue-500",
+  },
+  {
+    label: "Hours this week",
+    icon: Clock,
+    color: "text-cyan-500",
+  },
+  {
+    label: "Open reports",
+    icon: FileText,
+    color: "text-red-500",
+  },
+  {
+    label: "Pending expenses",
+    icon: Wallet,
+    color: "text-emerald-500",
+  },
 ];
+
 const actions = [
   {
-    label: "Daily Labor Report",
-    href: "/employee/reports?new=dlr",
+    label: "Daily Labor Reports",
+    href: "/employee/reports?tab=dlr",
     icon: FileText,
+    color: "text-amber-500",
   },
   {
-    label: "Safety Report",
-    href: "/employee/reports?new=jsa",
+    label: "Timesheets",
+    href: "/employee/reports?tab=timesheets",
+    icon: Clock,
+    color: "text-purple-500",
+  },
+  {
+    label: "Job Safety Reports",
+    href: "/employee/reports?tab=safety",
     icon: ShieldCheck,
+    color: "text-green-500",
   },
   {
-    label: "Submit Expense",
-    href: "/employee/expenses?new=expense",
+    label: "Expenses",
+    href: "/employee/expenses?tab=expense",
     icon: Wallet,
+    color: "text-orange-500",
   },
-  { label: "Check Out Tool", href: "/employee/tools", icon: Wrench },
 ];
 export function EmployeeHome() {
   const { currentData: session } =
@@ -76,10 +101,10 @@ export function EmployeeHome() {
         </p>
       </div>
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        {stats.map(({ label, icon: Icon }) => (
+        {stats.map(({ label, icon: Icon, color }) => (
           <div key={label} className="wt-surface p-4">
             <div className="flex items-center gap-1.5 text-muted-foreground">
-              <Icon className="size-3.5" />
+              <Icon className={`size-3.5 ${color}`}  />
               <span className="text-xs uppercase tracking-wide">{label}</span>
             </div>
             <p
@@ -92,13 +117,13 @@ export function EmployeeHome() {
         ))}
       </div>
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-        {actions.map(({ label, href, icon: Icon }) => (
+        {actions.map(({ label, href, icon: Icon, color }) => (
           <Link
             key={href}
             href={href}
             className="wt-surface flex flex-col gap-2 p-4 transition-colors hover:border-primary/40 hover:bg-accent/30"
           >
-            <Icon className="size-4 text-primary" />
+            <Icon className={`size-4 ${color}`} />
             <span className="text-sm font-medium leading-tight">{label}</span>
           </Link>
         ))}

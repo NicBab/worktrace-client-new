@@ -98,7 +98,7 @@ function Workspace({
   const selected = profile.currentData;
 
   const button =
-    "cursor-pointer rounded-md border border-border px-3 py-2 text-xs disabled:cursor-not-allowed disabled:opacity-50";
+    "cursor-pointer rounded-md border border-border px-3 py-2 text-xs disabled:cursor-not-allowed disabled:opacity-50 lg:shrink-0";
   return (
     <div className="min-h-dvh bg-background">
       <header className="sticky top-0 z-30 border-b border-border bg-background">
@@ -178,7 +178,7 @@ function Workspace({
         </div>
       )}
       <div className="grid w-full grid-cols-1 gap-5 px-4 py-5 lg:grid-cols-[240px_minmax(0,1fr)] lg:px-6">
-        <aside className="hidden self-start lg:block">
+        <aside className="hidden lg:block lg:min-h-0 lg:overflow-y-auto lg:border-r lg:border-sidebar-border lg:bg-sidebar lg:px-2 lg:py-3">
           <nav aria-label="Customer portal" className="flex flex-col gap-1">
             {portalNavigation.map(({ label, slug, icon: Icon }) => (
               <button
@@ -196,7 +196,7 @@ function Workspace({
             ))}
           </nav>
         </aside>
-        <main className="min-w-0">
+        <main className="min-w-0 lg:min-h-0 lg:overflow-y-auto lg:px-8 lg:py-6">
           <div className="mb-6 space-y-3">
             <div className="flex flex-wrap items-center gap-2">
               <h1 className="text-xl font-semibold">
