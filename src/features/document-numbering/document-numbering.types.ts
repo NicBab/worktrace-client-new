@@ -26,7 +26,8 @@ export type OrganizationNumberingType =
   | "invoice"
   | "credit_memo"
   | "payment"
-  | "billing_batch";
+  | "billing_batch"
+  | `custom:${string}`;
 
 export interface OrganizationNumberingRecord {
   type: OrganizationNumberingType;

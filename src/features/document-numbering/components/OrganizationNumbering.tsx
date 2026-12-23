@@ -1,10 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import { Hash, Pencil } from "lucide-react";
+import { Hash, Pencil, Plus } from "lucide-react";
 import { recordOutline } from "@/components/ui/RecordPanel";
 import type { OrganizationNumberingRecord } from "../document-numbering.types";
 import { previewNumber } from "../hooks/useNumberingPreview";
+import { createCustomNumberingRecord } from "../organization-numbering";
 import { NumberingDialog } from "./NumberingDialog";
 
 export function OrganizationNumbering({
@@ -26,15 +27,24 @@ export function OrganizationNumbering({
             Company-wide conventions. Each document type runs its own sequence.
           </p>
         </div>
-        <span className="inline-flex items-center gap-1.5 rounded-md border border-border px-2 py-1 text-xs text-muted-foreground">
-          <Hash className="size-3.5" /> Organization
-        </span>
+        <div className="flex flex-wrap items-center gap-3">
+          <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
+            <Hash className="size-3.5" /> Organization
+          </span>
+          <button
+            type="button"
+            className={recordOutline + " text-xs"}
+            onClick={() => setEditing(createCustomNumberingRecord())}
+          >
+            <Plus className="size-3.5" /> Document numbering
+          </button>
+        </div>
       </header>
       <div className="space-y-3 p-4">
         <p className="text-xs text-muted-foreground">
           Templates combine a prefix, optional initials, year or month, a type
-          code, and a padded sequence. Employee overrides can be configured for
-          each document type.
+          code, and a padded sequence. Employees can override the document types
+          you allow them to.
         </p>
         <div className="divide-y divide-border rounded-lg border border-border">
           {records.map((record) => (
@@ -45,11 +55,13 @@ export function OrganizationNumbering({
               <div className="min-w-0 flex-1 space-y-1">
                 <div className="flex flex-wrap items-center gap-2">
                   <h3 className="text-sm font-medium">{record.label}</h3>
-                  <span className="rounded border border-border px-1.5 py-0.5 text-xs text-muted-foreground">
+                  <span
+                    className={`rounded px-1.5 py-0.5 text-[10px] uppercase tracking-wide ${record.isCustom ? "bg-primary/10 text-primary" : "bg-muted text-muted-foreground"}`}
+                  >
                     {record.isCustom ? "Custom" : "Default"}
                   </span>
                 </div>
-                <p className="break-all font-mono text-sm text-primary">
+                <p className="break-all font-mono text-xs text-muted-foreground">
                   {previewNumber(record.convention)}
                 </p>
                 <p className="break-all font-mono text-xs text-muted-foreground">
@@ -78,12 +90,17 @@ export function OrganizationNumbering({
           scope="organization"
           label={editing.label}
           initial={editing}
+          reservedLabels={records
+            .filter((record) => record.type !== editing.type)
+            .map((record) => record.label)}
           onClose={() => setEditing(null)}
           onSave={(updated) => {
             onChange(
-              records.map((record) =>
-                record.type === updated.type ? updated : record,
-              ),
+              records.some((record) => record.type === updated.type)
+                ? records.map((record) =>
+                    record.type === updated.type ? updated : record,
+                  )
+                : [...records, updated],
             );
             setEditing(null);
           }}

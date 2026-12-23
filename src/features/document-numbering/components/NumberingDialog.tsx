@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { Building2, Info, Save, UserRound } from "lucide-react";
+import { ArrowLeft, Building2, Info, Save, UserRound } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { FormDialog } from "@/components/ui/FormDialog";
 import { Switch } from "@/components/ui/Switch";
@@ -17,6 +17,11 @@ import {
   previewNumber,
 } from "@/features/document-numbering/hooks/useNumberingPreview";
 
+import {
+  isCustomDocument,
+  isUniqueDocumentName,
+} from "../organization-numbering";
+
 type NumberingDialogProps = {
   label: string;
   onClose: () => void;
@@ -31,6 +36,7 @@ type NumberingDialogProps = {
   | {
       scope: "organization";
       initial: OrganizationNumberingRecord;
+      reservedLabels?: readonly string[];
       onSave: (value: OrganizationNumberingRecord) => void;
     }
 );
@@ -38,6 +44,11 @@ type NumberingDialogProps = {
 export function NumberingDialog(props: NumberingDialogProps) {
   const { label, onClose, initial } = props;
   const organization = props.scope === "organization";
+  const customDocument = organization && isCustomDocument(props.initial);
+  const [documentName, setDocumentName] = useState(label);
+  const validName =
+    !customDocument ||
+    isUniqueDocumentName(documentName, props.reservedLabels ?? []);
   const [useCompany, setUseCompany] = useState(
     !organization && props.initial.useCompany,
   );
@@ -56,6 +67,7 @@ export function NumberingDialog(props: NumberingDialogProps) {
       ? defaultConvention(props.type, props.initials)
       : form;
   const valid =
+    validName &&
     form.template.trim().length > 0 &&
     Number.isInteger(form.startAt) &&
     form.startAt >= 1 &&
@@ -67,10 +79,24 @@ export function NumberingDialog(props: NumberingDialogProps) {
   const inputClass = compactField + " w-full min-w-0";
   return (
     <FormDialog
-      title={label + " numbering"}
+      title={
+        customDocument ? "Custom document numbering" : label + " numbering"
+      }
+      icon={
+        customDocument ? (
+          <button
+            type="button"
+            aria-label="Back to document numbering"
+            onClick={onClose}
+            className="wt-focus-ring rounded-md"
+          >
+            <ArrowLeft className="size-4" />
+          </button>
+        ) : undefined
+      }
       description={
         organization
-          ? "Company-wide convention for new records (preview only)."
+          ? "Company-wide convention applied to every new record."
           : "Your personal convention for documents you create."
       }
       onClose={onClose}
@@ -84,6 +110,9 @@ export function NumberingDialog(props: NumberingDialogProps) {
             if (valid)
               props.onSave({
                 ...props.initial,
+                label: customDocument
+                  ? documentName.trim()
+                  : props.initial.label,
                 convention: form,
                 allowEmployeeOverride,
                 isCustom: true,
@@ -127,6 +156,24 @@ export function NumberingDialog(props: NumberingDialogProps) {
         </div>
         {!useCompany && (
           <>
+            {customDocument && (
+              <label className="block space-y-1.5 text-xs">
+                <span>Document name</span>
+                <input
+                  className={inputClass}
+                  required
+                  maxLength={80}
+                  placeholder="Service Ticket"
+                  value={documentName}
+                  onChange={(event) => setDocumentName(event.target.value)}
+                />
+                {documentName.trim() && !validName && (
+                  <span className="block text-xs text-destructive">
+                    Use a unique document name.
+                  </span>
+                )}
+              </label>
+            )}
             <div className="space-y-2">
               <label className="block space-y-1.5 text-xs">
                 <span>Format template</span>
@@ -182,7 +229,13 @@ export function NumberingDialog(props: NumberingDialogProps) {
                     value={form[key]}
                     onChange={(event) => update(key, event.target.value)}
                     maxLength={20}
-                    placeholder={key === "typeCode" ? "JSA" : undefined}
+                    placeholder={
+                      key === "typeCode"
+                        ? "JSA"
+                        : organization && key === "initials"
+                          ? "EM"
+                          : undefined
+                    }
                     className={inputClass + " text-foreground"}
                   />
                 </label>
@@ -256,7 +309,7 @@ export function NumberingDialog(props: NumberingDialogProps) {
                       Allow employee overrides
                     </p>
                     <p className="text-xs text-muted-foreground">
-                      Allow personal numbering conventions
+                      Field staff can run their own convention for this document
                     </p>
                   </div>
                   <Switch

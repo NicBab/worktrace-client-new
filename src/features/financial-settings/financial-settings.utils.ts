@@ -22,7 +22,7 @@ function validNumber(
 export function validateSettings(
   settings: FinancialSettingsPreview,
 ): { tab: FinancialSettingsTab; message: string } | null {
-  const { general, billing, approvals } = settings;
+  const { general } = settings;
   if (
     !/^[A-Z]{3}$/.test(general.currency.trim().toUpperCase()) ||
     !validNumber(general.fiscalYearStartMonth, 1, 12, true) ||
@@ -35,6 +35,9 @@ export function validateSettings(
         "Enter a three-letter currency code, a fiscal month from 1 to 12, a valid expiration in days, and a percentage from 0 to 100.",
     };
   }
+  // Billing and approval validation is deferred with those panels.
+  /*
+  const { billing, approvals } = settings;
   if (
     !validNumber(billing.laborRounding, 0, 1440, true) ||
     !validNumber(billing.minimumBillable, 0, 1440, true)
@@ -55,5 +58,6 @@ export function validateSettings(
         "Enter nonnegative approval amounts and a discount percentage from 0 to 100.",
     };
   }
+  */
   return null;
 }

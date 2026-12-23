@@ -1,26 +1,26 @@
 "use client";
 import { useState } from "react";
 import {
-  CreditCard,
-  DollarSign,
+  // CreditCard, // Deferred financial tabs.
+  // DollarSign, // Deferred financial tabs.
   FileText,
-  Hash,
+  // Hash, // Deferred financial tabs.
   Percent,
   Save,
   Settings,
-  ShieldCheck,
+  // ShieldCheck, // Deferred financial tabs.
   Users,
 } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { SectionTabs } from "@/components/ui/SectionTabs";
 import { EmptyState, SectionCard } from "@/components/ui/WorkspaceTable";
-import { OrganizationNumbering } from "@/features/document-numbering/components/OrganizationNumbering";
+// Organization numbering is now owned by Company Settings.
 import { useAppSelector } from "@/store/hooks";
 import {
   costCodeCatalog,
   laborClassCatalog,
-  paymentTermCatalog,
+  // paymentTermCatalog,
   taxCategoryCatalog,
 } from "../financial-catalogs";
 import type {
@@ -28,17 +28,17 @@ import type {
   FinancialSettingsTab,
 } from "../financial-settings.types";
 import { validateSettings } from "../financial-settings.utils";
-import { ApprovalRulesPanel } from "./ApprovalRulesPanel";
-import { BillingDefaultsPanel } from "./BillingDefaultsPanel";
+// import { ApprovalRulesPanel } from "./ApprovalRulesPanel";
+// import { BillingDefaultsPanel } from "./BillingDefaultsPanel";
 import { FinancialCatalog } from "./FinancialCatalog";
 import { GeneralSettingsPanel } from "./GeneralSettingsPanel";
 
 const tabs = [
   { key: "general", label: "General", icon: Settings },
-  { key: "numbering", label: "Numbering", icon: Hash },
-  { key: "billing", label: "Billing Defaults", icon: DollarSign },
-  { key: "approvals", label: "Approval Rules", icon: ShieldCheck },
-  { key: "payment-terms", label: "Payment Terms", icon: CreditCard },
+  // { key: "numbering", label: "Numbering", icon: Hash },
+  // { key: "billing", label: "Billing Defaults", icon: DollarSign },
+  // { key: "approvals", label: "Approval Rules", icon: ShieldCheck },
+  // { key: "payment-terms", label: "Payment Terms", icon: CreditCard },
   { key: "cost-codes", label: "Cost Codes", icon: FileText },
   { key: "tax", label: "Tax Categories", icon: Percent },
   { key: "labor", label: "Labor Classes", icon: Users },
@@ -101,7 +101,7 @@ function FinancialSettingsBoard({
     <section className="space-y-5">
       <PageHeader
         title="Financial Settings"
-        description="Configure billing defaults, numbering, approval rules, and tax settings."
+        description="Configure general financial defaults, cost codes, tax categories, and labor classifications."
         breadcrumbs={[]}
         icon={<Settings className="size-4" />}
         actions={
@@ -147,12 +147,7 @@ function FinancialSettingsBoard({
               onChange={(value) => update("general", value)}
             />
           )}
-          {tab === "numbering" && (
-            <OrganizationNumbering
-              records={draft.numbering}
-              onChange={(value) => update("numbering", value)}
-            />
-          )}
+          {/* Numbering moved to Company Settings. Deferred financial workflows:
           {tab === "billing" && (
             <BillingDefaultsPanel
               value={draft.billing}
@@ -173,6 +168,7 @@ function FinancialSettingsBoard({
               onChange={(value) => update("paymentTerms", value)}
             />
           )}
+          */}
           {tab === "cost-codes" && (
             <FinancialCatalog
               key="cost-codes"

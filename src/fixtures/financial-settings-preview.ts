@@ -1,28 +1,4 @@
 import type { FinancialSettingsPreview } from "@/features/financial-settings/financial-settings.types";
-import type { OrganizationNumberingType } from "@/features/document-numbering/document-numbering.types";
-
-const numberingDefinitions: readonly [
-  OrganizationNumberingType,
-  string,
-  string,
-  number,
-  boolean,
-][] = [
-  ["project", "Projects", "PRJ", 4, true],
-  ["work_order", "Work Orders", "WO", 5, true],
-  ["estimate", "Estimates", "EST", 6, false],
-  ["change_order", "Change Orders", "CO", 6, true],
-  ["purchase_order", "Purchase Orders", "PO", 5, true],
-  ["invoice", "Invoices", "INV", 6, false],
-  ["credit_memo", "Credit Memos", "CM", 6, true],
-  ["payment", "Payments", "PMT", 6, true],
-  ["billing_batch", "Billing Batches", "BAT", 6, true],
-  ["expense", "Expenses", "EXP", 5, false],
-  ["dlr", "Daily Labor Reports", "DLR", 5, true],
-  ["jsa", "Safety Reports", "JSA", 5, true],
-  ["timesheet", "Timesheets", "TS", 5, true],
-];
-
 export const financialSettingsPreview: FinancialSettingsPreview = {
   general: {
     currency: "USD",
@@ -49,26 +25,6 @@ export const financialSettingsPreview: FinancialSettingsPreview = {
     invoiceDiscountThreshold: 10,
     creditMemoThreshold: 2500,
   },
-  numbering: numberingDefinitions.map(
-    ([type, label, prefix, digits, year]) => ({
-      type,
-      label,
-      allowEmployeeOverride: true,
-      isCustom: false,
-      convention: {
-        template: year ? "{prefix}-{yyyy}-{seq}" : "{prefix}-{seq}",
-        prefix,
-        typeCode: "",
-        initials: "",
-        suffix: "",
-        startAt: 1,
-        next: 1,
-        digits,
-        autoSequence: true,
-        annualReset: false,
-      },
-    }),
-  ),
   paymentTerms: [],
   costCodes: [
     ["100", "General Conditions", "Overhead"],

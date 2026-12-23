@@ -1,5 +1,3 @@
-import type { OrganizationNumberingRecord } from "@/features/document-numbering/document-numbering.types";
-
 export type NumberValue = number | "";
 export interface GeneralSettings {
   currency: string;
@@ -51,7 +49,6 @@ export interface FinancialSettingsPreview {
   general: GeneralSettings;
   billing: BillingDefaults;
   approvals: ApprovalRules;
-  numbering: readonly OrganizationNumberingRecord[];
   paymentTerms: readonly PaymentTerm[];
   costCodes: readonly CostCode[];
   taxCategories: readonly TaxCategory[];
@@ -59,10 +56,10 @@ export interface FinancialSettingsPreview {
 }
 export type FinancialSettingsTab =
   | "general"
-  | "numbering"
-  | "billing"
-  | "approvals"
-  | "payment-terms"
+  // | "numbering"
+  // | "billing"
+  // | "approvals"
+  // | "payment-terms"
   | "cost-codes"
   | "tax"
   | "labor";
