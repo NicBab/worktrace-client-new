@@ -95,6 +95,7 @@ const icons: Record<string, typeof LayoutDashboard> = {
 const implementedPaths = new Set<string>([
   "/dashboard",
   "/admin/team",
+  "/admin/crews",
   "/customers",
   "/work-orders",
   "/dispatch",
