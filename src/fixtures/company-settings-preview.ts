@@ -1,6 +1,8 @@
 import type { OrganizationNumberingType } from "@/features/document-numbering/document-numbering.types";
 import type { CompanySettingsPreview } from "@/features/company-settings/company-settings.types";
 
+import { subscriptionPreview } from "./subscription-preview";
+
 const numberingDefinitions: readonly [
   OrganizationNumberingType,
   string,
@@ -72,5 +74,5 @@ export const companySettingsPreview: CompanySettingsPreview = {
   },
   branding: { logo: "", accentColor: "#3b82f6" },
   notifications: { email: true },
-  subscription: { plan: "pro", activeUsers: 10 },
+  subscription: subscriptionPreview,
 };

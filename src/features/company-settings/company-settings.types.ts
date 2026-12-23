@@ -1,3 +1,4 @@
+import type { SubscriptionPreview } from "@/features/subscription/subscription.types";
 import type { OrganizationNumberingRecord } from "@/features/document-numbering/document-numbering.types";
 
 export interface CompanyGeneralSettings {
@@ -27,11 +28,6 @@ export interface BrandingSettings {
 }
 export interface NotificationSettings {
   email: boolean;
-}
-export type PlanKey = "starter" | "business" | "pro" | "enterprise";
-export interface SubscriptionPreview {
-  plan: PlanKey;
-  activeUsers: number;
 }
 export interface CompanySettingsPreview {
   general: CompanyGeneralSettings;

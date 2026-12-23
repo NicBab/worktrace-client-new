@@ -40,13 +40,11 @@ export function AppShell({
   return (
     <WorkspaceFrame
       sidebar={<AppSidebar onNavigate={() => setOpen(false)} />}
-      topbar={
-        <AppTopbar session={session} onMenu={() => setOpen((v) => !v)} />
-      }
+      topbar={<AppTopbar session={session} onMenu={() => setOpen((v) => !v)} />}
       mobileNavigation={
         open && (
           <div className="fixed inset-0 z-40 flex lg:hidden">
-            <AppSidebar onNavigate={() => setOpen(false)} />
+            <AppSidebar mobile onNavigate={() => setOpen(false)} />
             <button
               className="flex-1 bg-black/50"
               aria-label="Close navigation"

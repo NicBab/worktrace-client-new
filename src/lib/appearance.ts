@@ -10,15 +10,18 @@ export const accentOptions = [
 ] as const;
 export const themeOptions = ["light", "dark", "system"] as const;
 export const densityOptions = ["comfortable", "default", "compact"] as const;
+export const sidebarOptions = ["expanded", "compact", "collapsed"] as const;
 export interface AppearancePreferences {
   theme: (typeof themeOptions)[number];
   accent: (typeof accentOptions)[number]["key"];
   density: (typeof densityOptions)[number];
+  sidebar: (typeof sidebarOptions)[number];
 }
 export const DEFAULT_APPEARANCE: AppearancePreferences = {
   theme: "dark",
   accent: "indigo",
   density: "default",
+  sidebar: "expanded",
 };
 export const APPEARANCE_STORAGE_KEY = "worktrace.appearance";
 
@@ -36,10 +39,15 @@ export function parseAppearance(value: unknown): AppearancePreferences {
     "density" in value
       ? densityOptions.find((option) => option === value.density)
       : undefined;
+  const sidebar =
+    "sidebar" in value
+      ? sidebarOptions.find((option) => option === value.sidebar)
+      : undefined;
   return {
     theme: theme ?? DEFAULT_APPEARANCE.theme,
     accent: accent ?? DEFAULT_APPEARANCE.accent,
     density: density ?? DEFAULT_APPEARANCE.density,
+    sidebar: sidebar ?? DEFAULT_APPEARANCE.sidebar,
   };
 }
 export function readDeviceAppearance(): AppearancePreferences {
@@ -59,6 +67,7 @@ export function readAppliedAppearance(): AppearancePreferences {
       (root.classList.contains("theme-light") ? "light" : "dark"),
     accent: root.dataset.accent,
     density: root.dataset.density,
+    sidebar: root.dataset.sidebar,
   });
 }
 export function applyAppearance(preferences: AppearancePreferences) {
@@ -66,6 +75,7 @@ export function applyAppearance(preferences: AppearancePreferences) {
   root.dataset.theme = preferences.theme;
   root.dataset.accent = preferences.accent;
   root.dataset.density = preferences.density;
+  root.dataset.sidebar = preferences.sidebar;
   root.classList.toggle(
     "theme-light",
     preferences.theme === "light" ||

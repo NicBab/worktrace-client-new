@@ -43,6 +43,22 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Logo } from "@/components/ui/Logo";
 import { navigation } from "@/config/navigation";
+import { useAppearance } from "@/hooks/useTheme";
+import { setAppearance } from "@/lib/appearance";
+
+const compactLabels: Record<string, string> = {
+  "Daily Labor Reports": "Labor Reports",
+  "Roles & Permissions": "Roles",
+  "Financial Settings": "Financial",
+  "Company Settings": "Company",
+  "Document Categories": "Categories",
+  "Customer Portal": "Customers",
+  "Employee Portal": "Employees",
+  "Purchase Orders": "Purchases",
+  "Document Analytics": "Doc Analytics",
+  "Enterprise Platform": "Enterprise",
+  Administration: "Admin",
+};
 
 const icons: Record<string, typeof LayoutDashboard> = {
   Dashboard: LayoutDashboard,
@@ -100,6 +116,8 @@ const implementedPaths = new Set<string>([
   "/admin/roles",
   "/admin/financial-settings",
   "/admin/settings",
+  "/admin/appearance",
+  "/admin/subscription",
   "/customers",
   "/work-orders",
   "/dispatch",
@@ -126,7 +144,13 @@ const implementedPaths = new Set<string>([
   "/employee",
 ]);
 
-export function AppSidebar({ onNavigate }: { onNavigate: () => void }) {
+export function AppSidebar({
+  onNavigate,
+  mobile = false,
+}: {
+  onNavigate: () => void;
+  mobile?: boolean;
+}) {
   const pathname = usePathname();
 
   const activePath = navigation
@@ -147,7 +171,9 @@ export function AppSidebar({ onNavigate }: { onNavigate: () => void }) {
   const [previousActiveSection, setPreviousActiveSection] =
     useState(activeSection);
 
-  const [collapsed, setCollapsed] = useState(false);
+  const { sidebar } = useAppearance();
+  const collapsed = !mobile && sidebar === "collapsed";
+  const compact = !mobile && sidebar === "compact";
 
   if (activeSection !== previousActiveSection) {
     setPreviousActiveSection(activeSection);
@@ -179,7 +205,11 @@ export function AppSidebar({ onNavigate }: { onNavigate: () => void }) {
     const content = (
       <>
         <Icon className="size-4 shrink-0" />
-        {!collapsed && <span className="flex-1 truncate">{item.label}</span>}
+        {!collapsed && (
+          <span className="flex-1 truncate">
+            {compact ? (compactLabels[item.label] ?? item.label) : item.label}
+          </span>
+        )}
       </>
     );
 
@@ -190,7 +220,7 @@ export function AppSidebar({ onNavigate }: { onNavigate: () => void }) {
         onClick={onNavigate}
         aria-current={active ? "page" : undefined}
         aria-label={item.label}
-        title={collapsed ? item.label : undefined}
+        title={collapsed || compact ? item.label : undefined}
         className={className}
       >
         {content}
@@ -211,15 +241,15 @@ export function AppSidebar({ onNavigate }: { onNavigate: () => void }) {
   return (
     <aside
       className={`flex h-full shrink-0 flex-col border-r border-sidebar-border bg-sidebar ${
-        collapsed ? "w-[60px]" : "w-60"
+        collapsed ? "w-[60px]" : compact ? "w-44" : "w-60"
       }`}
     >
       <div
         className={`flex h-14 shrink-0 items-center border-b border-sidebar-border ${
-          collapsed ? "justify-center" : "px-3"
+          collapsed || compact ? "justify-center" : "px-3"
         }`}
       >
-        <Logo showText={!collapsed} />
+        <Logo showText={!collapsed && !compact} />
       </div>
 
       <nav
@@ -242,6 +272,8 @@ export function AppSidebar({ onNavigate }: { onNavigate: () => void }) {
                 <button
                   type="button"
                   aria-expanded={isOpen}
+                  aria-label={section.label}
+                  title={compact ? section.label : undefined}
                   onClick={() =>
                     setOpenSections((previous) => ({
                       ...previous,
@@ -254,7 +286,11 @@ export function AppSidebar({ onNavigate }: { onNavigate: () => void }) {
                       : "text-muted-foreground/70 hover:bg-sidebar-accent hover:text-foreground"
                   }`}
                 >
-                  <span className="truncate">{section.label}</span>
+                  <span className="truncate">
+                    {compact
+                      ? (compactLabels[section.label] ?? section.label)
+                      : section.label}
+                  </span>
 
                   {isOpen ? (
                     <ChevronDown className="size-3.5 shrink-0" />
@@ -274,7 +310,7 @@ export function AppSidebar({ onNavigate }: { onNavigate: () => void }) {
         })}
       </nav>
 
-      {!collapsed && (
+      {!collapsed && !compact && (
         <div className="hidden shrink-0 border-t border-sidebar-border lg:block">
           <div className="flex items-center gap-3 overflow-hidden whitespace-nowrap border-b border-sidebar-border px-2 py-2 text-xs text-muted-foreground">
             <span className="flex items-center gap-1 rounded bg-muted px-2 py-1 text-foreground">
@@ -304,7 +340,9 @@ export function AppSidebar({ onNavigate }: { onNavigate: () => void }) {
           type="button"
           aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
           aria-expanded={!collapsed}
-          onClick={() => setCollapsed((previous) => !previous)}
+          onClick={() =>
+            setAppearance({ sidebar: collapsed ? "expanded" : "collapsed" })
+          }
           className="flex h-9 w-full items-center gap-2.5 rounded-lg px-2.5 text-sm text-muted-foreground transition-colors hover:bg-sidebar-accent hover:text-foreground"
         >
           {collapsed ? (

@@ -9,7 +9,13 @@ function subscribeToTheme(onChange: () => void): () => void {
   const observer = new MutationObserver(onChange);
   observer.observe(document.documentElement, {
     attributes: true,
-    attributeFilter: ["class", "data-theme", "data-accent", "data-density"],
+    attributeFilter: [
+      "class",
+      "data-theme",
+      "data-accent",
+      "data-density",
+      "data-sidebar",
+    ],
   });
   return () => observer.disconnect();
 }
