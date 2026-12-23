@@ -5,12 +5,14 @@ import { X } from "lucide-react";
 
 export function FormDialog({
   title,
+  icon,
   description,
   onClose,
   className,
   children,
 }: {
   title: string;
+  icon?: ReactNode;
   description?: string;
   onClose: () => void;
   className: string;
@@ -39,8 +41,9 @@ export function FormDialog({
       <header className="relative space-y-1.5 pr-6">
         <h2
           id={`${id}-title`}
-          className="text-lg leading-none font-semibold tracking-tight"
+          className="flex items-center gap-2 text-lg leading-none font-semibold tracking-tight"
         >
+          {icon}
           {title}
         </h2>
         {description && (

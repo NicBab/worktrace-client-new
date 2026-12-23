@@ -23,21 +23,28 @@ export function SectionCard({
 export function SearchInput({
   value,
   onChange,
+  placeholder = "Search members…",
+  label = "Search members",
+  disabled = false,
 }: {
   value: string;
   onChange: (value: string) => void;
+  placeholder?: string;
+  label?: string;
+  disabled?: boolean;
 }) {
   return (
     <div className="relative flex-1">
       <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
       <input
-        aria-label="Search members"
-        placeholder="Search members…"
+        aria-label={label}
+        placeholder={placeholder}
+        disabled={disabled}
         value={value}
         onChange={(e) => onChange(e.target.value)}
         className={`${compactField} w-full pl-9 pr-8`}
       />
-      {value && (
+      {value && !disabled && (
         <button
           type="button"
           aria-label="Clear search"
@@ -93,7 +100,9 @@ export function DataTable<T extends { id: string }>({
                     ? (event) => {
                         if (
                           event.target instanceof Element &&
-                          event.target.closest("a, button, input, select, textarea")
+                          event.target.closest(
+                            "a, button, input, select, textarea",
+                          )
                         ) {
                           return;
                         }
