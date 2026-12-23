@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { Info, Save, UserRound } from "lucide-react";
+import { Building2, Info, Save, UserRound } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { FormDialog } from "@/components/ui/FormDialog";
 import { Switch } from "@/components/ui/Switch";
@@ -9,6 +9,7 @@ import type {
   EmployeeNumberingType,
   NumberingConvention,
   NumberingPreview,
+  OrganizationNumberingRecord,
 } from "@/features/document-numbering/document-numbering.types";
 import {
   defaultConvention,
@@ -16,22 +17,33 @@ import {
   previewNumber,
 } from "@/features/document-numbering/hooks/useNumberingPreview";
 
-export function NumberingDialog({
-  type,
-  label,
-  initials,
-  initial,
-  onClose,
-  onSave,
-}: {
-  type: EmployeeNumberingType;
+type NumberingDialogProps = {
   label: string;
-  initials: string;
-  initial: NumberingPreview;
   onClose: () => void;
-  onSave: (value: NumberingPreview) => void;
-}) {
-  const [useCompany, setUseCompany] = useState(initial.useCompany);
+} & (
+  | {
+      scope?: "member";
+      type: EmployeeNumberingType;
+      initials: string;
+      initial: NumberingPreview;
+      onSave: (value: NumberingPreview) => void;
+    }
+  | {
+      scope: "organization";
+      initial: OrganizationNumberingRecord;
+      onSave: (value: OrganizationNumberingRecord) => void;
+    }
+);
+
+export function NumberingDialog(props: NumberingDialogProps) {
+  const { label, onClose, initial } = props;
+  const organization = props.scope === "organization";
+  const [useCompany, setUseCompany] = useState(
+    !organization && props.initial.useCompany,
+  );
+  const [allowEmployeeOverride, setAllowEmployeeOverride] = useState(
+    organization && props.initial.allowEmployeeOverride,
+  );
   const [form, setForm] = useState(initial.convention);
   function update<K extends keyof NumberingConvention>(
     key: K,
@@ -39,7 +51,10 @@ export function NumberingDialog({
   ) {
     setForm((previous) => ({ ...previous, [key]: value }));
   }
-  const effective = useCompany ? defaultConvention(type, initials) : form;
+  const effective =
+    !organization && useCompany
+      ? defaultConvention(props.type, props.initials)
+      : form;
   const valid =
     form.template.trim().length > 0 &&
     Number.isInteger(form.startAt) &&
@@ -53,7 +68,11 @@ export function NumberingDialog({
   return (
     <FormDialog
       title={label + " numbering"}
-      description="Your personal convention for documents you create."
+      description={
+        organization
+          ? "Company-wide convention for new records (preview only)."
+          : "Your personal convention for documents you create."
+      }
       onClose={onClose}
       className="max-w-lg"
     >
@@ -61,21 +80,40 @@ export function NumberingDialog({
         className="mt-4 space-y-4"
         onSubmit={(event) => {
           event.preventDefault();
-          if (useCompany || valid) onSave({ useCompany, convention: form });
+          if (props.scope === "organization") {
+            if (valid)
+              props.onSave({
+                ...props.initial,
+                convention: form,
+                allowEmployeeOverride,
+                isCustom: true,
+              });
+          } else if (useCompany || valid)
+            props.onSave({ useCompany, convention: form });
         }}
       >
-        <div className="flex items-center justify-between gap-3 rounded-lg border border-border bg-card px-3 py-2.5 text-xs font-medium">
-          <span>Use the company convention</span>
-          <Switch
-            aria-label="Use the company convention"
-            checked={useCompany}
-            onCheckedChange={setUseCompany}
-          />
-        </div>
+        {!organization && (
+          <div className="flex items-center justify-between gap-3 rounded-lg border border-border bg-card px-3 py-2.5 text-xs font-medium">
+            <span>Use the company convention</span>
+            <Switch
+              aria-label="Use the company convention"
+              checked={useCompany}
+              onCheckedChange={setUseCompany}
+            />
+          </div>
+        )}
         <div className="space-y-1 rounded-lg border border-primary/30 bg-primary/5 p-3">
           <p className="flex items-center gap-1.5 text-xs uppercase tracking-wide text-muted-foreground">
-            <UserRound className="size-3.5" />
-            {useCompany ? "Company number preview" : "Your next number"}
+            {organization ? (
+              <Building2 className="size-3.5" />
+            ) : (
+              <UserRound className="size-3.5" />
+            )}
+            {organization
+              ? "Next number"
+              : useCompany
+                ? "Company number preview"
+                : "Your next number"}
           </p>
           <p
             className="break-all font-mono text-lg text-primary"
@@ -128,7 +166,10 @@ export function NumberingDialog({
                 [
                   { key: "prefix", label: "Prefix" },
                   { key: "typeCode", label: "Type code" },
-                  { key: "initials", label: "Your initials" },
+                  {
+                    key: "initials",
+                    label: organization ? "Initials" : "Your initials",
+                  },
                   { key: "suffix", label: "Suffix" },
                 ] as const
               ).map(({ key, label }) => (
@@ -208,6 +249,23 @@ export function NumberingDialog({
                   />
                 </div>
               ))}
+              {organization && (
+                <div className="flex items-center justify-between gap-3 rounded-lg border border-border px-3 py-2.5">
+                  <div className="min-w-0">
+                    <p className="text-xs font-medium">
+                      Allow employee overrides
+                    </p>
+                    <p className="text-xs text-muted-foreground">
+                      Allow personal numbering conventions
+                    </p>
+                  </div>
+                  <Switch
+                    aria-label="Allow employee overrides"
+                    checked={allowEmployeeOverride}
+                    onCheckedChange={setAllowEmployeeOverride}
+                  />
+                </div>
+              )}
             </div>
           </>
         )}

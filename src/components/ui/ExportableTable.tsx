@@ -7,6 +7,7 @@ import { DataTable, type TableColumn } from "@/components/ui/WorkspaceTable";
 import { downloadCsv } from "@/lib/download-csv";
 
 export type ExportableColumn<T> = TableColumn<T> & {
+  hideable?: boolean;
   exportValue?: (row: T) => string | number;
 };
 
@@ -17,6 +18,8 @@ export function ExportableTable<T extends { id: string }>({
   filename,
   empty,
   controls,
+  description,
+  beforeTable,
   onOpen,
 }: {
   title: string;
@@ -25,6 +28,8 @@ export function ExportableTable<T extends { id: string }>({
   filename: string;
   empty: ReactNode;
   controls?: ReactNode;
+  description?: string;
+  beforeTable?: ReactNode;
   onOpen?: (row: T) => void;
 }) {
   const [hidden, setHidden] = useState<string[]>([]);
@@ -35,9 +40,15 @@ export function ExportableTable<T extends { id: string }>({
   return (
     <section className="wt-surface">
       <header className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-4 py-3">
-        <h2 className="text-sm font-medium">{title}</h2>
+        <div className="space-y-1">
+          <h2 className="text-sm font-medium">{title}</h2>
+          {description && (
+            <p className="text-xs text-muted-foreground">{description}</p>
+          )}
+        </div>
         {controls}
       </header>
+      {beforeTable && <div className="px-4 pt-4">{beforeTable}</div>}
       <div className="flex flex-wrap justify-end gap-2 px-4 py-2">
         <details className="relative">
           <summary className="flex cursor-pointer list-none items-center gap-2 rounded-lg px-3 py-2 text-xs font-medium hover:bg-accent wt-focus-ring">
@@ -53,7 +64,7 @@ export function ExportableTable<T extends { id: string }>({
                   type="checkbox"
                   className="accent-primary"
                   checked={!hidden.includes(column.key)}
-                  disabled={index === 0}
+                  disabled={index === 0 || column.hideable === false}
                   onChange={(event) =>
                     setHidden((previous) =>
                       event.target.checked

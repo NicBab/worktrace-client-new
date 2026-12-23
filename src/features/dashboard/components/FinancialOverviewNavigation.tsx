@@ -56,6 +56,7 @@ const cards = [
     title: "Financial Settings",
     description: "Configure billing defaults",
     icon: RefreshCw,
+    href: "/admin/financial-settings",
   },
 ];
 

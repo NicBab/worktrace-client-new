@@ -16,3 +16,22 @@ export interface NumberingPreview {
   useCompany: boolean;
   convention: NumberingConvention;
 }
+
+export type OrganizationNumberingType =
+  | EmployeeNumberingType
+  | "project"
+  | "work_order"
+  | "estimate"
+  | "change_order"
+  | "invoice"
+  | "credit_memo"
+  | "payment"
+  | "billing_batch";
+
+export interface OrganizationNumberingRecord {
+  type: OrganizationNumberingType;
+  label: string;
+  convention: NumberingConvention;
+  allowEmployeeOverride: boolean;
+  isCustom: boolean;
+}
