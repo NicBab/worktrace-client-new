@@ -22,11 +22,13 @@ const cards = [
     title: "Change Orders",
     description: "Manage scope changes",
     icon: FilePlus,
+    href: "/financial/change-orders",
   },
   {
     title: "Billing Review",
     description: "Approve billable charges",
     icon: ClipboardCheck,
+    href: "/financial/billing-review",
   },
   {
     title: "Invoices",
