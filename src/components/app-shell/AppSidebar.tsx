@@ -108,23 +108,19 @@ const implementedPaths = new Set<string>([
   "/fleet",
   "/maintenance",
   "/tool-checkout",
+  "/financial",
+  "/financial/estimates",
   "/portal",
   "/employee",
 ]);
 
-export function AppSidebar({
-  onNavigate,
-}: {
-  onNavigate: () => void;
-}) {
+export function AppSidebar({ onNavigate }: { onNavigate: () => void }) {
   const pathname = usePathname();
 
   const activePath = navigation
     .flatMap((section) => [...section.items])
     .filter(
-      (item) =>
-        pathname === item.path ||
-        pathname.startsWith(`${item.path}/`),
+      (item) => pathname === item.path || pathname.startsWith(`${item.path}/`),
     )
     .sort((a, b) => b.path.length - a.path.length)[0]?.path;
 
@@ -132,9 +128,9 @@ export function AppSidebar({
     section.items.some((item) => item.path === activePath),
   )?.label;
 
-  const [openSections, setOpenSections] = useState<
-    Record<string, boolean>
-  >(() => (activeSection ? { [activeSection]: true } : {}));
+  const [openSections, setOpenSections] = useState<Record<string, boolean>>(
+    () => (activeSection ? { [activeSection]: true } : {}),
+  );
 
   const [previousActiveSection, setPreviousActiveSection] =
     useState(activeSection);
@@ -171,9 +167,7 @@ export function AppSidebar({
     const content = (
       <>
         <Icon className="size-4 shrink-0" />
-        {!collapsed && (
-          <span className="flex-1 truncate">{item.label}</span>
-        )}
+        {!collapsed && <span className="flex-1 truncate">{item.label}</span>}
       </>
     );
 
@@ -228,8 +222,7 @@ export function AppSidebar({
         </div>
 
         {navigation.map((section) => {
-          const isOpen =
-            collapsed || !!openSections[section.label];
+          const isOpen = collapsed || !!openSections[section.label];
 
           return (
             <div key={section.label} className="space-y-0.5">
@@ -249,9 +242,7 @@ export function AppSidebar({
                       : "text-muted-foreground/70 hover:bg-sidebar-accent hover:text-foreground"
                   }`}
                 >
-                  <span className="truncate">
-                    {section.label}
-                  </span>
+                  <span className="truncate">{section.label}</span>
 
                   {isOpen ? (
                     <ChevronDown className="size-3.5 shrink-0" />
@@ -299,9 +290,7 @@ export function AppSidebar({
       <div className="hidden shrink-0 border-t border-sidebar-border p-2 lg:block">
         <button
           type="button"
-          aria-label={
-            collapsed ? "Expand sidebar" : "Collapse sidebar"
-          }
+          aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
           aria-expanded={!collapsed}
           onClick={() => setCollapsed((previous) => !previous)}
           className="flex h-9 w-full items-center gap-2.5 rounded-lg px-2.5 text-sm text-muted-foreground transition-colors hover:bg-sidebar-accent hover:text-foreground"
