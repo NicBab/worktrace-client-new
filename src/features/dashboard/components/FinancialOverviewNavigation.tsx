@@ -34,6 +34,7 @@ const cards = [
     title: "Invoices",
     description: "Generate and send invoices",
     icon: Receipt,
+    href: "/financial/invoices",
   },
   {
     title: "Payments",
