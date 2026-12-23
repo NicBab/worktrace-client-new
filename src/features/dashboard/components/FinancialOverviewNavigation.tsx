@@ -40,6 +40,7 @@ const cards = [
     title: "Payments",
     description: "Track and allocate payments",
     icon: CreditCard,
+    href: "/financial/payments",
   },
   {
     title: "Job Costing",

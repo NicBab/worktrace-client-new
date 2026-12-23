@@ -68,7 +68,7 @@ const icons: Record<string, typeof LayoutDashboard> = {
   "Billing Review": ClipboardCheck,
   Invoices: Receipt,
   Payments: CreditCard,
-  "Credit Memos": Circle,
+  "Credit Memos": Receipt,
   Expenses: Circle,
   "Job Costing": Circle,
   "Rate Books": Circle,
@@ -115,6 +115,8 @@ const implementedPaths = new Set<string>([
   "/financial/change-orders",
   "/financial/billing-review",
   "/financial/invoices",
+  "/financial/payments",
+  "/financial/credit-memos",
   "/portal",
   "/employee",
 ]);
