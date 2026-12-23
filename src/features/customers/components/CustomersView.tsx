@@ -30,11 +30,8 @@ import {
   ExportCustomers,
   displayCustomerNumber,
 } from "./CustomerPresentation";
-import type { Customer, CustomerPreview } from "../customer.types";
-export function CustomersView({
-  portal = false,
-  preview,
-}: { portal?: boolean; preview?: CustomerPreview } = {}) {
+import type { Customer } from "../customer.types";
+export function CustomersView({ portal = false }: { portal?: boolean }) {
   const id = useAppSelector(selectActiveOrganizationId);
   const locationId = useAppSelector(
     (state) => state.workspace.activeLocationId,
@@ -44,7 +41,6 @@ export function CustomersView({
       key={JSON.stringify([id, locationId, portal])}
       organizationId={id}
       portal={portal}
-      preview={portal ? undefined : preview}
     />
   ) : (
     <p>Select an organization.</p>
@@ -53,11 +49,9 @@ export function CustomersView({
 function Workspace({
   organizationId,
   portal,
-  preview,
 }: {
   organizationId: string;
   portal: boolean;
-  preview?: CustomerPreview;
 }) {
   const router = useRouter();
   const [page, setPage] = useState(1),
@@ -73,40 +67,25 @@ function Workspace({
     if (selected && accessDialog.current && !accessDialog.current.open)
       accessDialog.current.showModal();
   }, [selected]);
-  const query = useCustomersQuery(
-    {
-      organizationId,
-      page,
-      search: search || undefined,
-      status: status || undefined,
-      customerTypeName: customerTypeName || undefined,
-    },
-    { skip: !!preview },
-  );
+  const query = useCustomersQuery({
+    organizationId,
+    page,
+    search: search || undefined,
+    status: status || undefined,
+    customerTypeName: customerTypeName || undefined,
+  });
   const session = authApi.endpoints.currentUser.useQuery("office");
   const role = session.currentData?.memberships.find(
     (m) => m.organizationId === organizationId,
   )?.role;
   const canManage =
-    !preview &&
-    role !== undefined &&
-    ["OWNER", "ADMIN", "MANAGER"].includes(role);
-  const rows = preview
-    ? preview.customers.filter(
-        (c) =>
-          [c.name, c.customerNumber, c.email, c.phone, c.city]
-            .join(" ")
-            .toLowerCase()
-            .includes(search.toLowerCase()) &&
-          (!status || c.status === status) &&
-          (!customerTypeName || c.customerTypeName === customerTypeName),
-      )
-    : (query.currentData?.customers ?? []);
+    role !== undefined && ["OWNER", "ADMIN", "MANAGER"].includes(role);
+  const rows = query.currentData?.customers ?? [];
   const metrics = useCustomersQuery(
     { organizationId, page: 1 },
-    { skip: portal || !!preview },
+    { skip: portal },
   );
-  const metricRows = preview?.customers ?? metrics.currentData?.customers;
+  const metricRows = metrics.currentData?.customers;
   const detail = rows.find((r) => r.id === detailId);
   function open(row?: Customer) {
     setEditId(row?.id);
@@ -118,7 +97,6 @@ function Workspace({
         <CustomerDetail
           key={detail.id}
           customer={detail}
-          preview={preview?.details[detail.id]}
           canManage={canManage}
           back={() => setDetailId(null)}
           edit={() => open(detail)}
@@ -281,11 +259,11 @@ function Workspace({
             ))}
           </select>
         </header>
-        {!preview && query.isError ? (
+        {query.isError ? (
           <p role="alert" className="p-4">
             {employeeError(query.error)}
           </p>
-        ) : !preview && !query.currentData ? (
+        ) : !query.currentData ? (
           <p className="p-4">Loading customers…</p>
         ) : (
           <div className="overflow-x-auto">

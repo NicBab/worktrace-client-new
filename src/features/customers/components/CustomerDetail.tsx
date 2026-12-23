@@ -1,14 +1,4 @@
 "use client";
-import {
-  LayoutDashboard,
-  Users,
-  MapPin,
-  FolderKanban,
-  FolderOpen,
-  Receipt,
-  Activity,
-} from "lucide-react";
-import { SectionTabs } from "@/components/ui/SectionTabs";
 import { useState, type ReactNode } from "react";
 import {
   ArrowLeft,
@@ -20,19 +10,24 @@ import {
   ShieldAlert,
   FileText,
   Plus,
-  UserPlus,
+  LayoutDashboard,
+  Users,
+  MapPin,
+  FolderKanban,
+  FolderOpen,
+  Receipt,
+  Activity,
 } from "lucide-react";
 import { Button } from "@/components/ui/Button";
-import { AssignmentEditor } from "@/features/locations/LocationControls";
-import { useLocationAssignmentQuery } from "@/store/api/locationsApi";
-import { CustomerAccess } from "./CustomerAccess";
+import { SectionTabs } from "@/components/ui/SectionTabs";
+import { CustomerSites } from "./CustomerSites";
 import {
   CustomerStatus,
   ExportCustomers,
   outline,
   displayCustomerNumber,
 } from "./CustomerPresentation";
-import type { Customer, CustomerPreviewDetail } from "../customer.types";
+import type { Customer } from "../customer.types";
 const tabs = [
   { key: "Overview", label: "Overview", icon: LayoutDashboard },
   { key: "Contacts", label: "Contacts", icon: Users },
@@ -48,21 +43,16 @@ function Panel({
   title,
   children,
   action,
-  subtitle,
 }: {
   title: string;
   children: ReactNode;
   action?: ReactNode;
-  subtitle?: string;
 }) {
   return (
     <section className="wt-surface overflow-hidden">
       <header className="flex items-center justify-between gap-2 border-b border-border px-4 py-3">
         <div>
           <h2 className="text-sm font-medium">{title}</h2>
-          {subtitle && (
-            <p className="text-xs text-muted-foreground">{subtitle}</p>
-          )}
         </div>
         {action}
       </header>
@@ -78,28 +68,6 @@ function Pair({ name, children }: { name: string; children: ReactNode }) {
     </div>
   );
 }
-function SampleRows({ rows }: { rows?: string[] }) {
-  return rows ? (
-    rows.length ? (
-      <ul>
-        {rows.map((row) => (
-          <li
-            key={row}
-            className="border-b border-border px-4 py-3 text-sm last:border-0"
-          >
-            {row}
-          </li>
-        ))}
-      </ul>
-    ) : (
-      <p className="p-4 text-sm text-muted-foreground">
-        No linked sample records.
-      </p>
-    )
-  ) : (
-    <Pending />
-  );
-}
 function Pending() {
   return (
     <p className="p-5 text-sm text-muted-foreground">
@@ -107,102 +75,13 @@ function Pending() {
     </p>
   );
 }
-function Sites({
-  customer,
-  canManage,
-}: {
-  customer: Customer;
-  canManage: boolean;
-}) {
-  const path = `/customers/${customer.organizationId}/${customer.id}/locations`;
-  const q = useLocationAssignmentQuery(path, {
-    skip: !canManage,
-    refetchOnMountOrArgChange: true,
-  });
-  const [access, setAccess] = useState(false);
-  const locations =
-    q.currentData?.availableLocations.filter(
-      (l) =>
-        l.status === "ACTIVE" &&
-        (q.currentData?.mode === "ALL" ||
-          q.currentData?.locationIds.includes(l.id)),
-    ) ?? [];
-  return (
-    <div className="space-y-4">
-      <Panel
-        title="Portal locations"
-        subtitle={
-          q.currentData
-            ? `${locations.length} accessible organization locations`
-            : undefined
-        }
-        action={
-          canManage ? (
-            <AssignmentEditor path={path} label="Manage locations" />
-          ) : undefined
-        }
-      >
-        {!canManage ? (
-          <Pending />
-        ) : q.isError ? (
-          <p className="p-4 text-sm text-destructive">
-            Unable to load location permissions.
-          </p>
-        ) : !q.currentData ? (
-          <p className="p-4 text-sm text-muted-foreground">
-            Loading locations…
-          </p>
-        ) : locations.length === 0 ? (
-          <p className="p-4 text-sm text-muted-foreground">
-            No assigned locations.
-          </p>
-        ) : (
-          locations.map((l) => (
-            <div
-              key={l.id}
-              className="flex items-center justify-between gap-3 border-b border-border px-4 py-4 last:border-0"
-            >
-              <div className="text-sm">
-                {l.name}{" "}
-                <span className="text-xs text-muted-foreground">{l.code}</span>{" "}
-                <span className="rounded border border-emerald-500/30 px-1.5 text-xs text-emerald-500">
-                  Active
-                </span>
-              </div>
-              <button
-                type="button"
-                title="Manage customer portal invitations and access"
-                aria-label="Manage customer portal invitations and access"
-                onClick={() => setAccess(true)}
-                className="rounded p-2 hover:bg-muted"
-              >
-                <UserPlus className="size-4" />
-              </button>
-            </div>
-          ))
-        )}
-        {canManage && (
-          <div className="border-t border-border p-3">
-            <Button className={outline} onClick={() => setAccess(!access)}>
-              <UserPlus className="mr-2 size-4" />
-              {access ? "Close portal access" : "Manage portal access"}
-            </Button>
-          </div>
-        )}
-      </Panel>
-      {access && canManage && <CustomerAccess id={customer.id} />}
-    </div>
-  );
-}
 export function CustomerDetail({
   customer: c,
-  preview,
   canManage,
   back,
   edit,
 }: {
   customer: Customer;
-  preview?: CustomerPreviewDetail;
   canManage: boolean;
   back: () => void;
   edit: () => void;
@@ -276,10 +155,8 @@ export function CustomerDetail({
               </Pair>
               <Pair name="Industry">{c.industry || "—"}</Pair>
               <Pair name="Type">{c.customerTypeName || "—"}</Pair>
-              <Pair name="Open WOs">{preview?.orders.length ?? "—"}</Pair>
-              <Pair name="Active Projects">
-                {preview?.activeProjectCount ?? "—"}
-              </Pair>
+              <Pair name="Open WOs">—</Pair>
+              <Pair name="Active Projects">—</Pair>
             </div>
           </Panel>
           <Panel title="Primary contact">
@@ -341,7 +218,7 @@ export function CustomerDetail({
                 </div>
               </Panel>
               <Panel title="Recent work orders">
-                <SampleRows rows={preview?.orders} />
+                <Pending />
               </Panel>
             </>
           )}
@@ -358,36 +235,23 @@ export function CustomerDetail({
               <Pending />
             </Panel>
           )}
-          {tab === "Sites" &&
-            (preview ? (
-              <Panel title="Portal locations">
-                <SampleRows rows={preview.sites} />
-              </Panel>
-            ) : (
-              <Sites customer={c} canManage={canManage} />
-            ))}
+          {tab === "Sites" && (
+            <CustomerSites customer={c} canManage={canManage} />
+          )}
           {(tab === "Projects" ||
             tab === "Work Orders" ||
             tab === "Activity") && (
             <Panel title={tab === "Activity" ? "Activity timeline" : tab}>
-              <SampleRows
-                rows={
-                  tab === "Projects"
-                    ? preview?.projects
-                    : tab === "Work Orders"
-                      ? preview?.orders
-                      : undefined
-                }
-              />
+              <Pending />
             </Panel>
           )}
           {tab === "Reports" && (
             <div className="grid gap-4 md:grid-cols-2">
               <Panel title="Daily Labor Reports">
-                <SampleRows rows={preview?.reports} />
+                <Pending />
               </Panel>
               <Panel title="Safety Reports">
-                <SampleRows rows={preview?.safety} />
+                <Pending />
               </Panel>
             </div>
           )}

@@ -1,7 +1,14 @@
 "use client";
 import { useState, useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
-import { MapPin, ChevronsUpDown, Check, Settings, X } from "lucide-react";
+import {
+  MapPin,
+  ChevronsUpDown,
+  Check,
+  Settings,
+  X,
+  type LucideIcon,
+} from "lucide-react";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { setActiveLocation } from "@/store/slices/workspaceSlice";
 import {
@@ -389,10 +396,16 @@ export function AssignmentEditor({
   path,
   primary = false,
   label = "Manage locations",
+  icon: Icon = MapPin,
+  iconOnly = false,
+  disabled = false,
 }: {
   path: string;
   primary?: boolean;
   label?: string;
+  icon?: LucideIcon;
+  iconOnly?: boolean;
+  disabled?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
@@ -412,13 +425,22 @@ export function AssignmentEditor({
     <>
       <button
         type="button"
-        className="inline-flex items-center gap-2 rounded-lg border border-border px-3 py-2 text-sm font-medium hover:bg-accent wt-focus-ring"
+        aria-label={label}
+        title={iconOnly ? label : undefined}
+        disabled={disabled}
+        className={
+          iconOnly
+            ? "inline-flex size-8 items-center justify-center rounded-md hover:bg-accent wt-focus-ring disabled:opacity-50"
+            : "inline-flex items-center gap-2 rounded-lg border border-border px-3 py-2 text-sm font-medium hover:bg-accent wt-focus-ring disabled:opacity-50"
+        }
         onClick={() => {
           setOpen(true);
         }}
       >
-        <MapPin className="size-4 text-muted-foreground" />
-        {label}
+        <Icon
+          className={iconOnly ? "size-4" : "size-4 text-muted-foreground"}
+        />
+        {!iconOnly && label}
       </button>
       {open && (
         <dialog
