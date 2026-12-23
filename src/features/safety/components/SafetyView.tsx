@@ -48,16 +48,30 @@ const statuses = [
   "Revision Requested",
 ];
 
-export function SafetyView() {
+type Preview = { reports: SafetyReport[]; jobs: SafetyJob[] };
+export function SafetyView({ preview }: { preview?: Preview } = {}) {
   const organizationId = useAppSelector(selectActiveOrganizationId);
+  const locationId = useAppSelector(
+    (state) => state.workspace.activeLocationId,
+  );
   return organizationId ? (
-    <Workspace key={organizationId} organizationId={organizationId} />
+    <Workspace
+      key={JSON.stringify([organizationId, locationId])}
+      preview={preview}
+      organizationId={organizationId}
+    />
   ) : (
     <p>Select an organization.</p>
   );
 }
 
-function Workspace({ organizationId }: { organizationId: string }) {
+function Workspace({
+  organizationId,
+  preview,
+}: {
+  organizationId: string;
+  preview?: Preview;
+}) {
   const router = useRouter();
   const session = authApi.endpoints.currentUser.useQuery("office");
   const role = session.currentData?.memberships.find(
@@ -66,8 +80,8 @@ function Workspace({ organizationId }: { organizationId: string }) {
   const canManage =
     role !== undefined && ["OWNER", "ADMIN", "MANAGER"].includes(role);
   // UI foundation: replace these collections with scoped API adapters in the backend batch.
-  const reports: SafetyReport[] = [];
-  const jobs: SafetyJob[] = [];
+  const reports: SafetyReport[] = preview?.reports ?? [];
+  const jobs: SafetyJob[] = preview?.jobs ?? [];
   const [search, setSearch] = useState("");
   const [filters, setFilters] = useState<Record<string, string>>({});
   const [from, setFrom] = useState("");

@@ -1,4 +1,6 @@
 "use client";
+import { SectionTabs } from "@/components/ui/SectionTabs";
+import { useAppSelector } from "@/store/hooks";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import {
@@ -33,14 +35,29 @@ import {
   DispatchBadge,
 } from "./DispatchPanels";
 const views = [
-  { label: "List", icon: List },
-  { label: "Kanban", icon: Columns3 },
-  { label: "Calendar", icon: Calendar },
-  { label: "Map", icon: Map },
+  { key: "List", label: "List", icon: List },
+  { key: "Kanban", label: "Kanban", icon: Columns3 },
+  { key: "Calendar", label: "Calendar", icon: Calendar },
+  { key: "Map", label: "Map", icon: Map },
 ] as const;
-export function DispatchView() {
+export function DispatchView({
+  previewOrders,
+}: { previewOrders?: DispatchOrder[] } = {}) {
+  const { activeOrganizationId, activeLocationId } = useAppSelector(
+    (state) => state.workspace,
+  );
+  return activeOrganizationId ? (
+    <Workspace
+      key={JSON.stringify([activeOrganizationId, activeLocationId])}
+      previewOrders={previewOrders}
+    />
+  ) : (
+    <p>Select an organization.</p>
+  );
+}
+function Workspace({ previewOrders }: { previewOrders?: DispatchOrder[] }) {
   const router = useRouter();
-  const [orders, setOrders] = useState<DispatchOrder[]>([]);
+  const [orders, setOrders] = useState<DispatchOrder[]>(previewOrders ?? []);
   const [view, setView] = useState<(typeof views)[number]["label"]>("List");
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState("all");
@@ -49,7 +66,9 @@ export function DispatchView() {
   const [queue, setQueue] = useState(false);
   const [creating, setCreating] = useState(false);
   const [selected, setSelected] = useState<DispatchOrder | null>(null);
-  const [updated, setUpdated] = useState("Not connected");
+  const [updated, setUpdated] = useState(
+    previewOrders ? "Sample data" : "Not connected",
+  );
   const unscheduled = orders.filter((w) =>
     ["draft", "unscheduled"].includes(w.status),
   );
@@ -167,19 +186,12 @@ export function DispatchView() {
         </span>
       </div>
       <div className="flex flex-col gap-2 lg:flex-row">
-        <div className="flex items-center gap-0.5 rounded-lg bg-muted/40 p-0.5">
-          {views.map(({ label, icon: Icon }) => (
-            <button
-              key={label}
-              aria-pressed={view === label}
-              onClick={() => setView(label)}
-              className={`flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm ${view === label ? "bg-background text-foreground" : "text-muted-foreground hover:text-foreground"}`}
-            >
-              <Icon className="size-3.5" />
-              {label}
-            </button>
-          ))}
-        </div>
+        <SectionTabs
+          tabs={views}
+          value={view}
+          onChange={setView}
+          label="Dispatch views"
+        />
         <div className="flex flex-1 flex-wrap items-center gap-2">
           <label className="relative min-w-40 flex-1">
             <Search className="absolute left-3 top-2.5 size-4 text-muted-foreground" />
@@ -264,7 +276,11 @@ export function DispatchView() {
       ) : view === "Calendar" ? (
         <DispatchCalendar orders={filtered} onOpen={setSelected} />
       ) : (
-        <DispatchMap orders={filtered} onOpen={setSelected} />
+        <DispatchMap
+          orders={filtered}
+          onOpen={setSelected}
+          preview={!!previewOrders}
+        />
       )}{" "}
       {creating && (
         <WorkOrderForm

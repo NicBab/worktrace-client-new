@@ -1,4 +1,14 @@
 "use client";
+import {
+  LayoutDashboard,
+  Calendar,
+  Users,
+  Activity,
+  FolderOpen,
+  Receipt,
+  DollarSign,
+} from "lucide-react";
+import { SectionTabs } from "@/components/ui/SectionTabs";
 import { useState, type ReactNode } from "react";
 import {
   ClipboardList,
@@ -21,15 +31,15 @@ import {
 import type { WorkOrder } from "@/features/work-orders/work-orders.types";
 import { WorkOrderForm } from "@/features/work-orders/components/WorkOrderForm";
 const tabs = [
-  "Overview",
-  "Work Orders",
-  "Schedule",
-  "Team",
-  "Activity",
-  "Reports",
-  "Documents",
-  "Estimates",
-  "Financials",
+  { key: "Overview", label: "Overview", icon: LayoutDashboard },
+  { key: "Work Orders", label: "Work Orders", icon: ClipboardList },
+  { key: "Schedule", label: "Schedule", icon: Calendar },
+  { key: "Team", label: "Team", icon: Users },
+  { key: "Activity", label: "Activity", icon: Activity },
+  { key: "Reports", label: "Reports", icon: FileText },
+  { key: "Documents", label: "Documents", icon: FolderOpen },
+  { key: "Estimates", label: "Estimates", icon: Receipt },
+  { key: "Financials", label: "Financials", icon: DollarSign },
 ] as const;
 export function Status({ value }: { value: Project["status"] }) {
   return (
@@ -122,7 +132,7 @@ export function ProjectDetail({
   addOrder: (w: WorkOrder) => void;
   canManage: boolean;
 }) {
-  const [tab, setTab] = useState<(typeof tabs)[number]>("Overview");
+  const [tab, setTab] = useState<(typeof tabs)[number]["key"]>("Overview");
   const [creating, setCreating] = useState(false);
   const schedule: [string, ReactNode][] = [
     ["Planned start", date(p.plannedStartAt)],
@@ -212,22 +222,12 @@ export function ProjectDetail({
           )}
         </div>
       </header>
-      <div
-        className="mt-6 flex w-fit max-w-full gap-1 overflow-x-auto rounded-lg bg-card p-1"
-        role="tablist"
-      >
-        {tabs.map((t) => (
-          <button
-            key={t}
-            role="tab"
-            aria-selected={tab === t}
-            onClick={() => setTab(t)}
-            className={`whitespace-nowrap rounded-md px-3 py-2 text-xs ${tab === t ? "bg-background text-foreground" : "text-muted-foreground hover:text-foreground"}`}
-          >
-            {t}
-          </button>
-        ))}
-      </div>
+      <SectionTabs
+        tabs={tabs}
+        value={tab}
+        onChange={setTab}
+        label="Project sections"
+      />
       {tab === "Overview" && (
         <div className="grid gap-4 lg:grid-cols-3">
           <div className="space-y-4 lg:col-span-2">

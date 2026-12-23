@@ -15,6 +15,7 @@ import {
   X,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
+import { dateKey } from "@/lib/date";
 import { useState } from "react";
 import { useAppSelector } from "@/store/hooks";
 import { selectActiveOrganizationId } from "@/store/slices/workspaceSlice";
@@ -25,6 +26,7 @@ import {
   panel,
   primary,
   type LaborReport,
+  type DlrEmployee,
   type ReportJob,
 } from "../dlr.types";
 import { ReportPicker } from "./ReportPicker";
@@ -47,16 +49,34 @@ const statuses = [
   "Customer Signed",
 ];
 
-export function DailyLaborReportsView() {
+type Preview = {
+  reports: LaborReport[];
+  jobs: ReportJob[];
+  employees: DlrEmployee[];
+};
+export function DailyLaborReportsView({ preview }: { preview?: Preview } = {}) {
   const organizationId = useAppSelector(selectActiveOrganizationId);
+  const locationId = useAppSelector(
+    (state) => state.workspace.activeLocationId,
+  );
   return organizationId ? (
-    <Workspace key={organizationId} organizationId={organizationId} />
+    <Workspace
+      key={JSON.stringify([organizationId, locationId])}
+      preview={preview}
+      organizationId={organizationId}
+    />
   ) : (
     <p>Select an organization.</p>
   );
 }
 
-function Workspace({ organizationId }: { organizationId: string }) {
+function Workspace({
+  organizationId,
+  preview,
+}: {
+  organizationId: string;
+  preview?: Preview;
+}) {
   const router = useRouter();
   const session = authApi.endpoints.currentUser.useQuery("office");
   const role = session.currentData?.memberships.find(
@@ -65,8 +85,8 @@ function Workspace({ organizationId }: { organizationId: string }) {
   const canManage =
     role !== undefined && ["OWNER", "ADMIN", "MANAGER"].includes(role);
   // Organization-scoped API adapters will supply these collections in the backend batch.
-  const [reports, setReports] = useState<LaborReport[]>([]);
-  const jobs: ReportJob[] = [];
+  const [reports, setReports] = useState<LaborReport[]>(preview?.reports ?? []);
+  const jobs: ReportJob[] = preview?.jobs ?? [];
   const [search, setSearch] = useState("");
   const [filters, setFilters] = useState<Record<string, string>>({});
   const [from, setFrom] = useState("");
@@ -75,7 +95,7 @@ function Workspace({ organizationId }: { organizationId: string }) {
   const [descending, setDescending] = useState(true);
   const [picker, setPicker] = useState(false);
   const [selected, setSelected] = useState<LaborReport | null>(null);
-  const today = new Date().toLocaleDateString("en-CA");
+  const today = dateKey(new Date());
   const values = (report: LaborReport): Record<string, string> => ({
     Employee: report.employee,
     "Job #": report.job.number,
@@ -136,6 +156,27 @@ function Workspace({ organizationId }: { organizationId: string }) {
       <ReportDetail
         key={selected.id}
         report={selected}
+        employees={preview?.employees}
+        onUpdate={
+          preview && canManage
+            ? (next) => {
+                setReports((previous) =>
+                  previous.map((row) => (row.id === next.id ? next : row)),
+                );
+                setSelected(next);
+              }
+            : undefined
+        }
+        onDelete={
+          preview && canManage
+            ? () => {
+                setReports((previous) =>
+                  previous.filter((row) => row.id !== selected.id),
+                );
+                setSelected(null);
+              }
+            : undefined
+        }
         onBack={() => setSelected(null)}
       />
     );
@@ -385,10 +426,12 @@ function Workspace({ organizationId }: { organizationId: string }) {
           onSelect={(job) => {
             const report: LaborReport = {
               id: crypto.randomUUID(),
-              number: "Draft",
+              number: preview
+                ? "DLR-PREVIEW-" + crypto.randomUUID().slice(0, 8).toUpperCase()
+                : "Draft",
               job,
               date: today,
-              employee: "",
+              employee: preview ? "Preview user" : "",
               status: "Draft",
               hours: 0,
               crew: 0,

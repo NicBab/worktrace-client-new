@@ -1,4 +1,7 @@
 "use client";
+import { SectionTabs } from "@/components/ui/SectionTabs";
+import { Inbox, Clock, ClipboardCheck } from "lucide-react";
+import { useAppSelector } from "@/store/hooks";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import {
@@ -20,7 +23,6 @@ import {
 import {
   statuses,
   priorities,
-  views,
   matchesView,
   type WorkOrder,
   type View,
@@ -127,10 +129,33 @@ function Cell({ w, k }: { w: WorkOrder; k: Key }) {
       return <span className="text-muted-foreground">{w[k] || "—"}</span>;
   }
 }
-export function WorkOrdersView() {
+const tabs = [
+  { key: "All", label: "All", icon: ClipboardList },
+  { key: "Today", label: "Today", icon: Calendar },
+  { key: "Unscheduled", label: "Unscheduled", icon: Inbox },
+  { key: "Emergency", label: "Emergency", icon: AlertTriangle },
+  { key: "Waiting", label: "Waiting", icon: Clock },
+  { key: "Pending Review", label: "Pending Review", icon: ClipboardCheck },
+] as const;
+export function WorkOrdersView({
+  previewOrders,
+}: { previewOrders?: WorkOrder[] } = {}) {
+  const { activeOrganizationId, activeLocationId } = useAppSelector(
+    (state) => state.workspace,
+  );
+  return activeOrganizationId ? (
+    <Workspace
+      key={JSON.stringify([activeOrganizationId, activeLocationId])}
+      previewOrders={previewOrders}
+    />
+  ) : (
+    <p>Select an organization.</p>
+  );
+}
+function Workspace({ previewOrders }: { previewOrders?: WorkOrder[] }) {
   const router = useRouter();
-  const [records, setRecords] = useState<WorkOrder[]>([]);
-  const [view, setView] = useState<View>("All");
+  const [records, setRecords] = useState<WorkOrder[]>(previewOrders ?? []);
+  const [view, setView] = useState<Exclude<View, "My Work Orders">>("All");
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState("all");
   const [priority, setPriority] = useState("all");
@@ -261,22 +286,16 @@ export function WorkOrdersView() {
           </div>
         ))}
       </div>
-      <div className="flex flex-wrap gap-1.5">
-        {views.map((v) => (
-          <button
-            key={v}
-            aria-pressed={view === v}
-            onClick={() => {
-              setView(v);
-              setSelected(null);
-              setExpanded(false);
-            }}
-            className={`rounded-full px-3 py-1 text-xs font-medium ${view === v ? "bg-primary text-primary-foreground" : "bg-muted/40 text-muted-foreground hover:text-foreground"}`}
-          >
-            {v}
-          </button>
-        ))}
-      </div>
+      <SectionTabs
+        tabs={tabs}
+        value={view}
+        label="Work order views"
+        onChange={(next) => {
+          setView(next);
+          setSelected(null);
+          setExpanded(false);
+        }}
+      />
       <div className="flex min-h-0 flex-1 gap-3">
         {!expanded && (
           <section className="min-w-0 flex-1 rounded-xl border border-border bg-card">

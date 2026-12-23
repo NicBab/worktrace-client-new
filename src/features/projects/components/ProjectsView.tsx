@@ -16,6 +16,7 @@ import { useAppSelector } from "@/store/hooks";
 import { selectActiveOrganizationId } from "@/store/slices/workspaceSlice";
 import { useCustomersQuery } from "@/store/api/customersApi";
 import { authApi } from "@/store/api/authApi";
+import type { Customer } from "@/features/customers/customer.types";
 import type { WorkOrder } from "@/features/work-orders/work-orders.types";
 import { ProjectForm } from "./ProjectForm";
 import { ProjectDetail, Progress, Status } from "./ProjectDetail";
@@ -28,24 +29,47 @@ import {
   date,
   money,
 } from "../projects.types";
-export function ProjectsView() {
+type Preview = {
+  projects: Project[];
+  orders: Record<string, WorkOrder[]>;
+  customers: Customer[];
+};
+export function ProjectsView({ preview }: { preview?: Preview } = {}) {
   const id = useAppSelector(selectActiveOrganizationId);
+  const locationId = useAppSelector(
+    (state) => state.workspace.activeLocationId,
+  );
   return id ? (
-    <Workspace key={id} organizationId={id} />
+    <Workspace
+      key={JSON.stringify([id, locationId])}
+      organizationId={id}
+      preview={preview}
+    />
   ) : (
     <p>Select an organization.</p>
   );
 }
-function Workspace({ organizationId }: { organizationId: string }) {
+function Workspace({
+  organizationId,
+  preview,
+}: {
+  organizationId: string;
+  preview?: Preview;
+}) {
   const router = useRouter();
-  const [records, setRecords] = useState<Project[]>([]);
-  const [orders, setOrders] = useState<Record<string, WorkOrder[]>>({});
+  const [records, setRecords] = useState<Project[]>(preview?.projects ?? []);
+  const [orders, setOrders] = useState<Record<string, WorkOrder[]>>(
+    preview?.orders ?? {},
+  );
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState("all");
   const [selected, setSelected] = useState<string | null>(null);
   const [editing, setEditing] = useState(false);
-  const query = useCustomersQuery({ organizationId, page: 1 });
-  const customers = query.currentData?.customers ?? [];
+  const query = useCustomersQuery(
+    { organizationId, page: 1 },
+    { skip: !!preview },
+  );
+  const customers = preview?.customers ?? query.currentData?.customers ?? [];
   const session = authApi.endpoints.currentUser.useQuery("office");
   const role = session.currentData?.memberships.find(
     (m) => m.organizationId === organizationId,

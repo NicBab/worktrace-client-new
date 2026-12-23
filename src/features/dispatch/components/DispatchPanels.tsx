@@ -321,7 +321,11 @@ export function DispatchCalendar({ orders, onOpen }: Props) {
     </section>
   );
 }
-export function DispatchMap({ orders, onOpen }: Props) {
+export function DispatchMap({
+  orders,
+  onOpen,
+  preview = false,
+}: Props & { preview?: boolean }) {
   const [selected, setSelected] = useState<string | null>(null);
   const points = orders.filter(
     (w) => typeof w.latitude === "number" && typeof w.longitude === "number",
@@ -336,7 +340,9 @@ export function DispatchMap({ orders, onOpen }: Props) {
           <span>Dispatch Map</span>
           <span className="flex items-center gap-1 rounded-full border border-border px-2 py-1 text-[10px] text-muted-foreground">
             <Info className="size-3" />
-            Site-location mode (no live GPS)
+            {preview
+              ? "Illustrative sample coordinates"
+              : "Site-location mode (no live GPS)"}
           </span>
         </header>
         <div
@@ -353,8 +359,8 @@ export function DispatchMap({ orders, onOpen }: Props) {
               aria-label={w.title}
               onClick={() => setSelected(w.id)}
               style={{
-                left: `${10 + (80 * (w.longitude! - Math.min(...lngs))) / (Math.max(...lngs) - Math.min(...lngs) || 1)}%`,
-                top: `${90 - (80 * (w.latitude! - Math.min(...lats))) / (Math.max(...lats) - Math.min(...lats) || 1)}%`,
+                left: `${Math.max(...lngs) === Math.min(...lngs) ? 50 : 10 + (80 * (w.longitude! - Math.min(...lngs))) / (Math.max(...lngs) - Math.min(...lngs))}%`,
+                top: `${Math.max(...lats) === Math.min(...lats) ? 50 : 90 - (80 * (w.latitude! - Math.min(...lats))) / (Math.max(...lats) - Math.min(...lats))}%`,
               }}
               className={`absolute grid size-7 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full text-white ${w.priority === "emergency" ? "bg-rose-500" : ["high", "urgent"].includes(w.priority) ? "bg-orange-500" : "bg-primary"}`}
             >

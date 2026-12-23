@@ -64,3 +64,16 @@ export interface CustomerMembers {
   members: CustomerMember[];
   allowedRoles: CustomerRole[];
 }
+
+export type CustomerPreviewDetail = {
+  sites: string[];
+  projects: string[];
+  activeProjectCount: number;
+  orders: string[];
+  reports: string[];
+  safety: string[];
+};
+export type CustomerPreview = {
+  customers: Customer[];
+  details: Record<string, CustomerPreviewDetail>;
+};

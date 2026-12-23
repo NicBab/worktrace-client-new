@@ -157,22 +157,13 @@ export const navigation = [
         label: "Subscription",
         path: "/admin/subscription",
       },
-      {
-        label: "Integrations",
-        path: "/admin/integrations",
-      },
+      // { label: "Integrations", path: "/admin/integrations" },
       {
         label: "Audit Log",
         path: "/admin/audit-log",
       },
-      {
-        label: "Enterprise Platform",
-        path: "/admin/enterprise",
-      },
-      {
-        label: "AI Platform",
-        path: "/admin/ai",
-      },
+      // { label: "Enterprise Platform", path: "/admin/enterprise" },
+      // { label: "AI Platform", path: "/admin/ai" },
     ],
   },
 ] as const;

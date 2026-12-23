@@ -1,4 +1,14 @@
 "use client";
+import {
+  LayoutDashboard,
+  Users,
+  MapPin,
+  FolderKanban,
+  FolderOpen,
+  Receipt,
+  Activity,
+} from "lucide-react";
+import { SectionTabs } from "@/components/ui/SectionTabs";
 import { useState, type ReactNode } from "react";
 import {
   ArrowLeft,
@@ -22,17 +32,17 @@ import {
   outline,
   displayCustomerNumber,
 } from "./CustomerPresentation";
-import type { Customer } from "../customer.types";
+import type { Customer, CustomerPreviewDetail } from "../customer.types";
 const tabs = [
-  "Overview",
-  "Contacts",
-  "Sites",
-  "Projects",
-  "Work Orders",
-  "Reports",
-  "Documents",
-  "Billing",
-  "Activity",
+  { key: "Overview", label: "Overview", icon: LayoutDashboard },
+  { key: "Contacts", label: "Contacts", icon: Users },
+  { key: "Sites", label: "Sites", icon: MapPin },
+  { key: "Projects", label: "Projects", icon: FolderKanban },
+  { key: "Work Orders", label: "Work Orders", icon: ClipboardList },
+  { key: "Reports", label: "Reports", icon: FileText },
+  { key: "Documents", label: "Documents", icon: FolderOpen },
+  { key: "Billing", label: "Billing", icon: Receipt },
+  { key: "Activity", label: "Activity", icon: Activity },
 ] as const;
 function Panel({
   title,
@@ -66,6 +76,28 @@ function Pair({ name, children }: { name: string; children: ReactNode }) {
       <span className="text-muted-foreground">{name}</span>
       <span className="text-right">{children}</span>
     </div>
+  );
+}
+function SampleRows({ rows }: { rows?: string[] }) {
+  return rows ? (
+    rows.length ? (
+      <ul>
+        {rows.map((row) => (
+          <li
+            key={row}
+            className="border-b border-border px-4 py-3 text-sm last:border-0"
+          >
+            {row}
+          </li>
+        ))}
+      </ul>
+    ) : (
+      <p className="p-4 text-sm text-muted-foreground">
+        No linked sample records.
+      </p>
+    )
+  ) : (
+    <Pending />
   );
 }
 function Pending() {
@@ -164,16 +196,18 @@ function Sites({
 }
 export function CustomerDetail({
   customer: c,
+  preview,
   canManage,
   back,
   edit,
 }: {
   customer: Customer;
+  preview?: CustomerPreviewDetail;
   canManage: boolean;
   back: () => void;
   edit: () => void;
 }) {
-  const [tab, setTab] = useState<(typeof tabs)[number]>("Overview");
+  const [tab, setTab] = useState<(typeof tabs)[number]["key"]>("Overview");
   const info = [
     ["Legal name", c.legalName],
     ["Website", c.website],
@@ -242,8 +276,10 @@ export function CustomerDetail({
               </Pair>
               <Pair name="Industry">{c.industry || "—"}</Pair>
               <Pair name="Type">{c.customerTypeName || "—"}</Pair>
-              <Pair name="Open WOs">—</Pair>
-              <Pair name="Active Projects">—</Pair>
+              <Pair name="Open WOs">{preview?.orders.length ?? "—"}</Pair>
+              <Pair name="Active Projects">
+                {preview?.activeProjectCount ?? "—"}
+              </Pair>
             </div>
           </Panel>
           <Panel title="Primary contact">
@@ -282,22 +318,12 @@ export function CustomerDetail({
           </Panel>
         </aside>
         <main className="min-w-0 space-y-4 lg:col-span-3">
-          <div
-            role="tablist"
-            className="inline-flex max-w-full flex-wrap items-center rounded-lg bg-muted/40 p-1"
-          >
-            {tabs.map((t) => (
-              <button
-                key={t}
-                role="tab"
-                aria-selected={tab === t}
-                onClick={() => setTab(t)}
-                className={`rounded-md px-3 py-1.5 text-xs font-medium ${tab === t ? "bg-background text-foreground" : "text-muted-foreground hover:text-foreground"}`}
-              >
-                {t}
-              </button>
-            ))}
-          </div>
+          <SectionTabs
+            tabs={tabs}
+            value={tab}
+            onChange={setTab}
+            label="Customer sections"
+          />
           {tab === "Overview" && (
             <>
               <Panel title="Customer information">
@@ -315,7 +341,7 @@ export function CustomerDetail({
                 </div>
               </Panel>
               <Panel title="Recent work orders">
-                <Pending />
+                <SampleRows rows={preview?.orders} />
               </Panel>
             </>
           )}
@@ -332,21 +358,36 @@ export function CustomerDetail({
               <Pending />
             </Panel>
           )}
-          {tab === "Sites" && <Sites customer={c} canManage={canManage} />}
+          {tab === "Sites" &&
+            (preview ? (
+              <Panel title="Portal locations">
+                <SampleRows rows={preview.sites} />
+              </Panel>
+            ) : (
+              <Sites customer={c} canManage={canManage} />
+            ))}
           {(tab === "Projects" ||
             tab === "Work Orders" ||
             tab === "Activity") && (
             <Panel title={tab === "Activity" ? "Activity timeline" : tab}>
-              <Pending />
+              <SampleRows
+                rows={
+                  tab === "Projects"
+                    ? preview?.projects
+                    : tab === "Work Orders"
+                      ? preview?.orders
+                      : undefined
+                }
+              />
             </Panel>
           )}
           {tab === "Reports" && (
             <div className="grid gap-4 md:grid-cols-2">
               <Panel title="Daily Labor Reports">
-                <Pending />
+                <SampleRows rows={preview?.reports} />
               </Panel>
               <Panel title="Safety Reports">
-                <Pending />
+                <SampleRows rows={preview?.safety} />
               </Panel>
             </div>
           )}

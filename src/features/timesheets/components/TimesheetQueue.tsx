@@ -56,18 +56,25 @@ function values(sheet: Timesheet, name: string): string[] {
       return [];
   }
 }
-export function TimesheetQueue() {
+type Preview = Timesheet[];
+export function TimesheetQueue({ preview }: { preview?: Preview } = {}) {
   const organizationId = useAppSelector(selectActiveOrganizationId);
+  const locationId = useAppSelector(
+    (state) => state.workspace.activeLocationId,
+  );
   return organizationId ? (
-    <Workspace key={organizationId} />
+    <Workspace
+      key={JSON.stringify([organizationId, locationId])}
+      preview={preview}
+    />
   ) : (
     <p>Select an organization.</p>
   );
 }
-function Workspace() {
+function Workspace({ preview }: { preview?: Preview }) {
   const router = useRouter();
   // Replace with the organization/location-scoped API query in the functional batch.
-  const [sheets] = useState<Timesheet[]>([]);
+  const [sheets] = useState<Timesheet[]>(preview ?? []);
   const [search, setSearch] = useState("");
   const [filters, setFilters] = useState<Record<string, string>>({});
   const [from, setFrom] = useState("");
