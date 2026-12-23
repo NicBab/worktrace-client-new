@@ -69,42 +69,22 @@ export const navigation = [
   {
     label: "Financial",
     items: [
-      {
-        label: "Overview",
-        path: "/financial",
-      },
+      // Financial overview and advanced billing modules are deferred until after v1.
+      // { label: "Overview", path: "/financial" },
       {
         label: "Estimates",
         path: "/financial/estimates",
       },
-      {
-        label: "Change Orders",
-        path: "/financial/change-orders",
-      },
-      {
-        label: "Billing Review",
-        path: "/financial/billing-review",
-      },
-      {
-        label: "Invoices",
-        path: "/financial/invoices",
-      },
-      {
-        label: "Payments",
-        path: "/financial/payments",
-      },
-      {
-        label: "Credit Memos",
-        path: "/financial/credit-memos",
-      },
+      // { label: "Change Orders", path: "/financial/change-orders" },
+      // { label: "Billing Review", path: "/financial/billing-review" },
+      // { label: "Invoices", path: "/financial/invoices" },
+      // { label: "Payments", path: "/financial/payments" },
+      // { label: "Credit Memos", path: "/financial/credit-memos" },
       {
         label: "Expenses",
         path: "/financial/expenses",
       },
-      {
-        label: "Job Costing",
-        path: "/financial/job-costing",
-      },
+      // { label: "Job Costing", path: "/financial/job-costing" },
       {
         label: "Rate Books",
         path: "/financial/rate-books",

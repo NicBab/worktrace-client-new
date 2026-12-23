@@ -1,5 +1,6 @@
-import { FinancialOverviewWorkspace } from "@/features/dashboard/components/FinancialOverviewWorkspace";
+import { redirect } from "next/navigation";
 
 export default function Page() {
-  return <FinancialOverviewWorkspace />;
+  // The financial overview feature is retained for the post-MVP billing release.
+  redirect("/financial/estimates");
 }

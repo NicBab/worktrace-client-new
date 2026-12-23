@@ -6,30 +6,28 @@ import { FormDialog } from "@/components/ui/FormDialog";
 import { compactField } from "@/components/ui/WorkspaceTable";
 import { field, outline } from "@/components/ui/ReportEditorUI";
 import { dateKey } from "@/lib/date";
-import type { ExpenseJobOption } from "@/features/expenses/expenses.types";
+import {
+  expenseCategories,
+  type ExpenseCategory,
+  type ExpenseDraft,
+  type ExpenseJobOption,
+} from "@/features/expenses/expenses.types";
+import { validateExpenseDraft } from "../expenses.utils";
 import { ExpenseJobPicker } from "./ExpenseJobPicker";
 import { ExpenseReceiptField } from "./ExpenseReceiptField";
-
-const categories = [
-  "Fuel",
-  "Materials",
-  "Tools",
-  "Meals",
-  "Lodging",
-  "Travel",
-  "Other",
-] as const;
 
 export function ExpenseFormDialog({
   onClose,
   jobs = [],
+  onSubmitPreview,
 }: {
   onClose: () => void;
   jobs?: readonly ExpenseJobOption[];
+  onSubmitPreview?: (draft: ExpenseDraft) => void;
 }) {
   const id = useId();
   const [job, setJob] = useState<ExpenseJobOption | null>(null);
-  const [category, setCategory] = useState<(typeof categories)[number]>("Fuel");
+  const [category, setCategory] = useState<ExpenseCategory>("Fuel");
   const [receipt, setReceipt] = useState<File | null>(null);
   const [status, setStatus] = useState("");
   const [expenseDate] = useState(() => dateKey(new Date()));
@@ -50,6 +48,24 @@ export function ExpenseFormDialog({
           }
           if (!receipt) {
             setStatus("Attach a receipt before submitting.");
+            return;
+          }
+          if (onSubmitPreview) {
+            const values = new FormData(event.currentTarget);
+            const draft: ExpenseDraft = {
+              job,
+              category,
+              receipt,
+              amount: Number(values.get("amount")),
+              expenseDate: String(values.get("expenseDate") ?? ""),
+              description: String(values.get("description") ?? "").trim(),
+            };
+            const error = validateExpenseDraft(draft, jobs);
+            if (error) {
+              setStatus(error);
+              return;
+            }
+            onSubmitPreview(draft);
             return;
           }
           setStatus(
@@ -87,6 +103,7 @@ export function ExpenseFormDialog({
               </span>
               <input
                 id={`${id}-amount`}
+                name="amount"
                 type="number"
                 inputMode="decimal"
                 step="0.01"
@@ -104,6 +121,8 @@ export function ExpenseFormDialog({
             </label>
             <input
               id={`${id}-date`}
+              name="expenseDate"
+              required={Boolean(onSubmitPreview)}
               type="date"
               defaultValue={expenseDate}
               className={`${compactField} h-11! w-full min-w-0 px-2.5`}
@@ -114,7 +133,7 @@ export function ExpenseFormDialog({
         <div className="space-y-2" role="group" aria-label="Category">
           <p className="text-sm font-medium">Category</p>
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-            {categories.map((value) => (
+            {expenseCategories.map((value) => (
               <button
                 key={value}
                 type="button"
@@ -146,6 +165,7 @@ export function ExpenseFormDialog({
           </label>
           <textarea
             id={`${id}-description`}
+            name="description"
             rows={2}
             placeholder="What was this for?"
             className={`${field} block min-h-16 resize-none placeholder:text-muted-foreground wt-focus-ring`}
