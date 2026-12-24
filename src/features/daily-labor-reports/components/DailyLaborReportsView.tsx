@@ -35,6 +35,7 @@ import {
 } from "../dlr.types";
 import { ReportPicker } from "./ReportPicker";
 import { ReportDetail } from "./ReportDetail";
+import { DlrStatusBadge } from "./DlrStatusBadge";
 
 const filterNames = [
   "Employee",
@@ -405,9 +406,7 @@ function Workspace({
             >
               <p className="flex flex-wrap items-center gap-2 font-mono text-xs text-primary">
                 {report.number}
-                <span className="rounded-md bg-muted px-2 py-1 font-sans text-muted-foreground">
-                  • {report.status}
-                </span>
+                <DlrStatusBadge status={report.status} />
               </p>
               <p className="mt-1 text-sm">
                 {report.job.number} · {report.job.customer}

@@ -17,6 +17,7 @@ import {
   type DlrEmployee,
 } from "../dlr.types";
 import { DlrNotes } from "./DlrNotes";
+import { DlrStatusBadge } from "./DlrStatusBadge";
 import { DlrLabor } from "./DlrLabor";
 import { DlrLineItems } from "./DlrLineItems";
 import { DlrAccounting, DlrMileage, DlrPerDiem } from "./DlrCosts";
@@ -158,9 +159,7 @@ export function ReportDetail({
           >
             <Download className="size-4" /> Export
           </button>
-          <span className="rounded-md border border-border bg-muted/40 px-2 py-1 text-xs text-muted-foreground">
-            • {report.status}
-          </span>
+          <DlrStatusBadge status={report.status} />
           {editable && onDelete && (
             <button
               className={outline}
