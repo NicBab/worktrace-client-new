@@ -22,7 +22,7 @@ export function ExportableTable<T extends { id: string }>({
   beforeTable,
   onOpen,
 }: {
-  title: string;
+  title?: string;
   columns: readonly ExportableColumn<T>[];
   rows: readonly T[];
   filename: string;
@@ -40,12 +40,14 @@ export function ExportableTable<T extends { id: string }>({
   return (
     <section className="wt-surface">
       <header className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-4 py-3">
-        <div className="space-y-1">
-          <h2 className="text-sm font-medium">{title}</h2>
-          {description && (
-            <p className="text-xs text-muted-foreground">{description}</p>
-          )}
-        </div>
+        {(title || description) && (
+          <div className="space-y-1">
+            {title && <h2 className="text-sm font-medium">{title}</h2>}
+            {description && (
+              <p className="text-xs text-muted-foreground">{description}</p>
+            )}
+          </div>
+        )}
         {controls}
       </header>
       {beforeTable && <div className="px-4 pt-4">{beforeTable}</div>}
