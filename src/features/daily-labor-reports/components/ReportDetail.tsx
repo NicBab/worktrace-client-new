@@ -3,6 +3,9 @@ import { ArrowLeft, Download, FileText, Trash2 } from "lucide-react";
 import { downloadCsv } from "@/lib/download-csv";
 import { formatCurrency as money } from "@/lib/format-currency";
 import { formatDateLabel } from "@/lib/date";
+import { ReportReviewPanel } from "@/features/reports/components/ReportReviewPanel";
+import { isPendingReportReview } from "@/features/reports/report-review";
+import type { ReportReviewHandler } from "@/features/reports/report-review.types";
 import {
   emptyDlrDetail,
   reportTotals,
@@ -24,12 +27,16 @@ export function ReportDetail({
   onBack,
   onUpdate,
   onDelete,
+  canReview,
+  onReview,
 }: {
   report: LaborReport;
   employees?: DlrEmployee[];
   onBack: () => void;
   onUpdate?: (report: LaborReport) => void;
   onDelete?: () => void;
+  canReview: boolean;
+  onReview?: ReportReviewHandler;
 }) {
   const detail = report.detail ?? emptyDlrDetail();
   const totals = reportTotals(detail, employees);
@@ -226,6 +233,16 @@ export function ReportDetail({
         onChange={(expenses) => change({ ...detail, expenses })}
       />
       <DlrAccounting detail={detail} employees={employees} />
+      {canReview &&
+        (isPendingReportReview(report.status) ||
+          !!report.approvalHistory?.length) && (
+          <ReportReviewPanel
+            status={report.status}
+            history={report.approvalHistory}
+            approvalLabel="Approve labor report"
+            onReview={onReview}
+          />
+        )}
       {editable && (
         <div className="flex justify-end">
           <button

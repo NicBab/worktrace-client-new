@@ -1,16 +1,12 @@
 "use client";
 
-import {
-  ArrowLeft,
-  AlertTriangle,
-  CheckCircle2,
-  Download,
-  ShieldCheck,
-  XCircle,
-} from "lucide-react";
+import { ArrowLeft, CheckCircle2, Download, ShieldCheck } from "lucide-react";
 import type { ReactNode } from "react";
-import { outline, panel, primary, type SafetyReport } from "../safety.types";
+import { outline, panel, type SafetyReport } from "../safety.types";
 import { SafetyBadge } from "./SafetyBadge";
+import { ReportReviewPanel } from "@/features/reports/components/ReportReviewPanel";
+import { isPendingReportReview } from "@/features/reports/report-review";
+import type { ReportReviewHandler } from "@/features/reports/report-review.types";
 
 function Section({
   title,
@@ -36,10 +32,12 @@ export function SafetyDetail({
   report,
   canManage,
   onBack,
+  onReview,
 }: {
   report: SafetyReport;
   canManage: boolean;
   onBack: () => void;
+  onReview?: ReportReviewHandler;
 }) {
   const fields = [
     ["Job Description", report.description],
@@ -174,28 +172,16 @@ export function SafetyDetail({
           </div>
         )}
       </Section>
-      {canManage && report.status === "Awaiting Supervisor Review" && (
-        <Section title="Supervisor Review">
-          <div className="flex flex-wrap gap-2">
-            <button
-              className={primary}
-              disabled
-              title="Review API integration pending"
-            >
-              <CheckCircle2 className="size-4" />
-              Approve &amp; Sign
-            </button>
-            <button className={outline} disabled>
-              <AlertTriangle className="size-4" />
-              Request Revision
-            </button>
-            <button className={`${primary} bg-red-600 text-white`} disabled>
-              <XCircle className="size-4" />
-              Reject
-            </button>
-          </div>
-        </Section>
-      )}
+      {canManage &&
+        (isPendingReportReview(report.status) ||
+          !!report.approvalHistory?.length) && (
+          <ReportReviewPanel
+            status={report.status}
+            history={report.approvalHistory}
+            approvalLabel="Approve safety report"
+            onReview={onReview}
+          />
+        )}
     </div>
   );
 }

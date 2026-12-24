@@ -1,3 +1,5 @@
+import type { ReportReviewHistoryEntry } from "@/features/reports/report-review.types";
+
 export interface SafetyJob {
   id: string;
   number: string;
@@ -14,6 +16,7 @@ export interface SafetyReport {
   date: string;
   employee: string;
   status: string;
+  approvalHistory?: readonly ReportReviewHistoryEntry[];
   description: string;
   scope: string;
   weather: string;

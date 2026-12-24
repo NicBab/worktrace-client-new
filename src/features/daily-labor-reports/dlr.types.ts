@@ -1,3 +1,5 @@
+import type { ReportReviewHistoryEntry } from "@/features/reports/report-review.types";
+
 export interface ReportJob {
   id: string;
   number: string;
@@ -14,6 +16,7 @@ export interface LaborReport {
   date: string;
   employee: string;
   status: string;
+  approvalHistory?: readonly ReportReviewHistoryEntry[];
   hours: number;
   crew: number;
   detail?: DlrDetail;

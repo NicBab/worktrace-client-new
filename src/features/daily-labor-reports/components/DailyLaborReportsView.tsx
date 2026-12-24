@@ -21,6 +21,10 @@ import { useAppSelector } from "@/store/hooks";
 import { selectActiveOrganizationId } from "@/store/slices/workspaceSlice";
 import { authApi } from "@/store/api/authApi";
 import {
+  isPendingReportReview,
+  previewReportReview,
+} from "@/features/reports/report-review";
+import {
   field,
   outline,
   panel,
@@ -47,6 +51,8 @@ const statuses = [
   "Approved",
   "Awaiting Customer Signature",
   "Customer Signed",
+  "Submitted",
+  "Returned for Correction",
 ];
 
 type Preview = {
@@ -84,6 +90,8 @@ function Workspace({
   )?.role;
   const canManage =
     role !== undefined && ["OWNER", "ADMIN", "MANAGER"].includes(role);
+  const canReview = canManage && !session.isError;
+  const reviewer = session.currentData?.user;
   // Organization-scoped API adapters will supply these collections in the backend batch.
   const [reports, setReports] = useState<LaborReport[]>(preview?.reports ?? []);
   const jobs: ReportJob[] = preview?.jobs ?? [];
@@ -134,7 +142,8 @@ function Workspace({
     },
     {
       label: "Awaiting Review",
-      value: reports.filter((report) => report.status === statuses[2]).length,
+      value: reports.filter((report) => isPendingReportReview(report.status))
+        .length,
       icon: CircleAlert,
       tone: "text-amber-400",
     },
@@ -156,6 +165,27 @@ function Workspace({
       <ReportDetail
         key={selected.id}
         report={selected}
+        canReview={canReview}
+        onReview={
+          preview && canReview && reviewer
+            ? (decision, comments) => {
+                const update = previewReportReview(
+                  selected,
+                  decision,
+                  comments,
+                  [reviewer.firstName, reviewer.lastName]
+                    .filter(Boolean)
+                    .join(" ") || reviewer.email,
+                );
+                if (!update) return;
+                const next = { ...selected, ...update };
+                setReports((previous) =>
+                  previous.map((row) => (row.id === next.id ? next : row)),
+                );
+                setSelected(next);
+              }
+            : undefined
+        }
         employees={preview?.employees}
         onUpdate={
           preview && canManage

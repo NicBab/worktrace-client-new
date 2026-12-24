@@ -20,6 +20,10 @@ import { useAppSelector } from "@/store/hooks";
 import { selectActiveOrganizationId } from "@/store/slices/workspaceSlice";
 import { authApi } from "@/store/api/authApi";
 import {
+  isPendingReportReview,
+  previewReportReview,
+} from "@/features/reports/report-review";
+import {
   field,
   outline,
   panel,
@@ -46,6 +50,8 @@ const statuses = [
   "Approved",
   "Rejected",
   "Revision Requested",
+  "Submitted",
+  "Returned for Correction",
 ];
 
 type Preview = { reports: SafetyReport[]; jobs: SafetyJob[] };
@@ -79,8 +85,12 @@ function Workspace({
   )?.role;
   const canManage =
     role !== undefined && ["OWNER", "ADMIN", "MANAGER"].includes(role);
+  const canReview = canManage && !session.isError;
+  const reviewer = session.currentData?.user;
   // UI foundation: replace these collections with scoped API adapters in the backend batch.
-  const reports: SafetyReport[] = preview?.reports ?? [];
+  const [reports, setReports] = useState<SafetyReport[]>(
+    preview?.reports ?? [],
+  );
   const jobs: SafetyJob[] = preview?.jobs ?? [];
   const [search, setSearch] = useState("");
   const [filters, setFilters] = useState<Record<string, string>>({});
@@ -127,7 +137,7 @@ function Workspace({
     },
     {
       label: "Awaiting Review",
-      value: reports.filter((r) => r.status === statuses[2]).length,
+      value: reports.filter((r) => isPendingReportReview(r.status)).length,
       icon: FileCheck,
       tone: "text-amber-400",
     },
@@ -149,8 +159,29 @@ function Workspace({
   if (selected)
     return (
       <SafetyDetail
+        key={selected.id}
         report={selected}
-        canManage={canManage}
+        onReview={
+          preview && canReview && reviewer
+            ? (decision, comments) => {
+                const update = previewReportReview(
+                  selected,
+                  decision,
+                  comments,
+                  [reviewer.firstName, reviewer.lastName]
+                    .filter(Boolean)
+                    .join(" ") || reviewer.email,
+                );
+                if (!update) return;
+                const next = { ...selected, ...update };
+                setReports((previous) =>
+                  previous.map((row) => (row.id === next.id ? next : row)),
+                );
+                setSelected(next);
+              }
+            : undefined
+        }
+        canManage={canReview}
         onBack={() => setSelected(null)}
       />
     );
