@@ -5,15 +5,35 @@ export const compactField =
 export function SectionCard({
   children,
   title,
+  description,
+  actions,
+  className = "",
 }: {
   children: ReactNode;
   title?: string;
+  description?: string;
+  actions?: ReactNode;
+  className?: string;
 }) {
   return (
-    <section className="wt-surface flex flex-col">
+    <section className={`wt-surface flex flex-col ${className}`}>
       {title && (
         <header className="border-b border-border px-4 py-3 text-sm font-medium">
-          {title}
+          {description || actions ? (
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="min-w-0">
+                <h2>{title}</h2>
+                {description && (
+                  <p className="mt-1 text-xs font-normal text-muted-foreground">
+                    {description}
+                  </p>
+                )}
+              </div>
+              {actions}
+            </div>
+          ) : (
+            title
+          )}
         </header>
       )}
       {children}
