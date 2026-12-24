@@ -118,6 +118,7 @@ const implementedPaths = new Set<string>([
   "/admin/settings",
   "/admin/appearance",
   "/admin/subscription",
+  "/admin/audit-log",
   "/customers",
   "/work-orders",
   "/dispatch",
