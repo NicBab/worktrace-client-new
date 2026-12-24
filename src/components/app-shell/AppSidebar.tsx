@@ -136,6 +136,7 @@ const implementedPaths = new Set<string>([
   "/tool-checkout",
   "/financial/estimates",
   "/financial/expenses",
+  "/financial/rate-books",
   // "/financial/change-orders",
   // "/financial/billing-review",
   // "/financial/invoices",

@@ -76,6 +76,7 @@ const cards: {
     label: "Expenses Today",
     icon: Receipt,
     color: "bg-orange-500/10 text-orange-400 ring-orange-500/20 [.theme-light_&]:text-orange-600",
+    href: "/financial/expenses",
   },
 ];
 
